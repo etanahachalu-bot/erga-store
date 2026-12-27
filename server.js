@@ -19,7 +19,12 @@ const WEBAPP_URL = process.env.WEBAPP_URL || '';
 const ADMINS = (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
 const DEV = process.env.DEV_MODE === '1' && !TOKEN; // ቦት ቶከን ካለ የሙከራ መግቢያ አይሰራም
 const PORT = Number(process.env.PORT || 3000);
-const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
+const VOLUME = process.env.RAILWAY_VOLUME_MOUNT_PATH || '';
+const DATA = process.env.DATA_DIR || VOLUME || path.join(__dirname, 'data');
+// Railway ላይ ዳታው Volume ውስጥ ካልሆነ በእያንዳንዱ ዝማኔ ይጠፋል
+const AT_RISK = !!process.env.RAILWAY_ENVIRONMENT_ID &&
+  (!VOLUME || path.relative(VOLUME, path.resolve(DATA)).startsWith('..'));
+if (AT_RISK) console.warn('WARNING: data is NOT on a Railway Volume and will be lost on the next deploy');
 const UP = path.join(DATA, 'uploads');
 fs.mkdirSync(UP, { recursive: true });
 
@@ -58,6 +63,11 @@ db.exec(`CREATE TABLE IF NOT EXISTS users(
   code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'none', consent_at TEXT NOT NULL DEFAULT '')`);
 if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'num_ok'))
   db.exec('ALTER TABLE users ADD COLUMN num_ok INTEGER NOT NULL DEFAULT 0');
+if (!db.prepare('PRAGMA table_info(products)').all().some(c => c.name === 'photos'))
+  db.exec("ALTER TABLE products ADD COLUMN photos TEXT NOT NULL DEFAULT '[]'");
+db.exec(`UPDATE products SET photos=json_array(photo) WHERE photo IS NOT NULL AND photos='[]'`);
+// የተረጋገጠ ሻጭ ሱቅ ሁለተኛ ማጽደቅ አያስፈልገውም
+db.exec("UPDATE shops SET status='approved' WHERE status='pending' AND owner IN (SELECT tg FROM users WHERE status='approved' AND role='seller')");
 const one = (q, ...a) => db.prepare(q).get(...a);
 const all = (q, ...a) => db.prepare(q).all(...a);
 const run = (q, ...a) => db.prepare(q).run(...a);
@@ -147,6 +157,10 @@ const needVerified = (u, role) => { if (!verified(u, role)) throw new Fail(403, 
 // የሱቁ ባለቤት የተረጋገጠ ሻጭ (ወይም አስተዳዳሪ) መሆን አለበት
 const OK_OWNER = `(s.owner IN (SELECT tg FROM users WHERE status='approved' AND role='seller')
   OR s.owner IN (${ADMINS.map(a => `'${a.replace(/\D/g, '')}'`).join(',') || "''"}))`;
+function saveImages(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 5) throw new Fail(400, 'need_photo');
+  return list.map(saveImage);
+}
 const myShop = u => one('SELECT * FROM shops WHERE owner=?', u.id);
 const approvedShop = u => {
   needVerified(u, 'seller');
@@ -159,10 +173,10 @@ const isAdmin = u => ADMINS.includes(u.id);
 // የግል መረጃውና እቃዎቹ ይሰረዛሉ፤ የገዢዎች የቀድሞ ትዕዛዝ ታሪክ ይቀራል
 function closeShop(s) {
   if (one("SELECT 1 x FROM orders WHERE shop_id=? AND status IN ('review','confirmed')", s.id)) throw new Fail(409, 'open_orders');
-  const photos = all('SELECT photo FROM products WHERE shop_id=? AND photo IS NOT NULL', s.id);
-  run('UPDATE products SET active=0,photo=NULL WHERE shop_id=?', s.id);
+  const photos = all('SELECT photos FROM products WHERE shop_id=?', s.id).flatMap(p => JSON.parse(p.photos));
+  run("UPDATE products SET active=0,photo=NULL,photos='[]' WHERE shop_id=?", s.id);
   run("UPDATE shops SET owner=?,phone='',pay_info='',tele_no='',tele_name='',bank='',bank_no='',bank_name='',status='closed',close_req=0 WHERE id=?", `closed:${s.id}`, s.id);
-  for (const p of photos) fs.rmSync(path.join(UP, p.photo), { force: true });
+  for (const n of photos) fs.rmSync(path.join(UP, n), { force: true });
 }
 
 function withCode(s) {
@@ -172,7 +186,7 @@ function withCode(s) {
 }
 
 const routes = [
-  ['GET', /^\/api\/me$/, u => ({ admin: isAdmin(u), shop: withCode(myShop(u)), name: u.first_name,
+  ['GET', /^\/api\/me$/, u => ({ admin: isAdmin(u), at_risk: isAdmin(u) && AT_RISK, shop: withCode(myShop(u)), name: u.first_name,
     user: (({ role, status, code, name, phone }) => ({ role, status, code, name, phone }))(userRow(u)) })],
 
   ['POST', /^\/api\/register$/, (u, b) => {
@@ -202,7 +216,8 @@ const routes = [
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
     const x = one('SELECT * FROM users WHERE tg=?', id);
     if (!x) throw new Fail(404, 'not_found');
-    if (b.status === 'approved' && x.status !== 'rejected') run("UPDATE users SET status='approved' WHERE tg=?", id);
+    if (b.status === 'approved' && x.status !== 'rejected') { run("UPDATE users SET status='approved' WHERE tg=?", id);
+      if (x.role === 'seller') run("UPDATE shops SET status='approved' WHERE owner=? AND status='pending'", id); }
     else if (b.status === 'blocked') run("UPDATE users SET status='blocked' WHERE tg=?", id); // ማስረጃው ይቀመጣል
     else if (b.status === 'rejected' && x.status === 'pending') {
       dropImages(x);
@@ -213,7 +228,7 @@ const routes = [
     return { ok: true };
   }],
 
-  ['GET', /^\/api\/products$/, () => all(`SELECT p.id,p.name,p.brand,p.cond,p.descr,p.price,p.stock,p.photo,
+  ['GET', /^\/api\/products$/, () => all(`SELECT p.id,p.name,p.brand,p.cond,p.photos,p.descr,p.price,p.stock,p.photo,
       s.id shop_id,s.name shop,s.pay_info,s.phone shop_phone
     FROM products p JOIN shops s ON s.id=p.shop_id
     WHERE p.active=1 AND p.approved=1 AND s.status='approved' AND ${OK_OWNER} ORDER BY p.id DESC`)],
@@ -231,8 +246,8 @@ const routes = [
     const s = myShop(u);
     if (s) run('UPDATE shops SET name=?,phone=?,pay_info=? WHERE id=?', name, phone, pay, s.id);
     else {
-      run('INSERT INTO shops(owner,name,phone,pay_info) VALUES(?,?,?,?)', u.id, name, phone, pay);
-      ADMINS.forEach(a => notify(a, `🆕 አዲስ ነጋዴ ማጽደቂያ ይጠብቃል / New shop: ${name} (${phone})`));
+      run("INSERT INTO shops(owner,name,phone,pay_info,status) VALUES(?,?,?,?,'approved')", u.id, name, phone, pay);
+      ADMINS.forEach(a => notify(a, `🆕 አዲስ ሱቅ ተከፍቷል / New shop: ${name} (${phone})`));
     }
     run('UPDATE shops SET tele_no=?,tele_name=?,bank=?,bank_no=?,bank_name=? WHERE owner=?', ...tele, ...bank, u.id);
     return myShop(u);
@@ -261,17 +276,19 @@ const routes = [
     if (b.id) {
       const old = one('SELECT * FROM products WHERE id=? AND shop_id=?', int(b.id, 1, 1e12), s.id);
       if (!old) throw new Fail(404, 'not_found');
-      const photo = b.photo ? saveImage(b.photo) : old.photo;
-      const keep = !b.photo && name === old.name && descr === old.descr && brand === old.brand && cond === old.cond ? old.approved : 0;
-      run('UPDATE products SET name=?,descr=?,price=?,stock=?,photo=?,approved=?,brand=?,cond=? WHERE id=?', name, descr, price, stock, photo, keep, brand, cond, old.id);
+      const names = b.photos ? saveImages(b.photos) : JSON.parse(old.photos);
+      const photo = names[0] ?? null;
+      const keep = !b.photos && name === old.name && descr === old.descr && brand === old.brand && cond === old.cond ? old.approved : 0;
+      run('UPDATE products SET name=?,descr=?,price=?,stock=?,photo=?,photos=?,approved=?,brand=?,cond=? WHERE id=?', name, descr, price, stock, photo, JSON.stringify(names), keep, brand, cond, old.id);
+      if (b.photos) for (const n of JSON.parse(old.photos)) fs.rmSync(path.join(UP, n), { force: true });
       if (!keep && old.approved) ADMINS.forEach(a => notify(a, `📷 እቃ ማጽደቂያ ይጠብቃል: ${name} (${s.name})`));
     } else {
-      if (!b.photo) throw new Fail(400, 'need_photo');
-      run('INSERT INTO products(shop_id,name,descr,price,stock,photo,brand,cond) VALUES(?,?,?,?,?,?,?,?)',
-        s.id, name, descr, price, stock, saveImage(b.photo), brand, cond);
+      const names = saveImages(b.photos);
+      run('INSERT INTO products(shop_id,name,descr,price,stock,photo,photos,brand,cond) VALUES(?,?,?,?,?,?,?,?,?)',
+        s.id, name, descr, price, stock, names[0], JSON.stringify(names), brand, cond);
       ADMINS.forEach(a => notify(a, `📷 እቃ ማጽደቂያ ይጠብቃል: ${name} (${s.name})`));
     }
-    if (b.photo) { // ይህ ፎቶ የተነሳበትን ኮድ መመዝገብና አዲስ ኮድ መስጠት
+    if (b.photos) { // ይህ ፎቶ የተነሳበትን ኮድ መመዝገብና አዲስ ኮድ መስጠት
       const id = b.id ? Number(b.id) : one('SELECT MAX(id) id FROM products WHERE shop_id=?', s.id).id;
       run('UPDATE products SET code=? WHERE id=?', withCode(s).code, id);
       run('UPDATE shops SET code=? WHERE id=?', newCode(), s.id);
@@ -345,7 +362,7 @@ const routes = [
     const p = one('SELECT p.*,s.owner FROM products p JOIN shops s ON s.id=p.shop_id WHERE p.id=? AND p.active=1', Number(id));
     if (!p) throw new Fail(404, 'not_found');
     // አስተዳዳሪው ያየው ፎቶና ጽሑፍ ከተቀየረ አይጸድቅም
-    if (b.photo !== p.photo || b.name !== p.name || b.descr !== p.descr || b.brand !== p.brand || b.cond !== p.cond) throw new Fail(409, 'changed');
+    if (b.photos !== p.photos || b.name !== p.name || b.descr !== p.descr || b.brand !== p.brand || b.cond !== p.cond) throw new Fail(409, 'changed');
     if (b.ok) run('UPDATE products SET approved=1 WHERE id=?', p.id);
     else run('UPDATE products SET active=0 WHERE id=?', p.id);
     notify(p.owner, b.ok ? `✅ እቃዎ ጸድቋል: ${p.name}` : `❌ እቃዎ አልጸደቀም: ${p.name}። የእቃውን ትክክለኛ ፎቶ አንስተው እንደገና ይጨምሩ።`);
@@ -398,7 +415,7 @@ const server = http.createServer(async (req, res) => {
 
     // የእቃ ፎቶ ለሁሉም ይታያል
     let m = pathname.match(/^\/photo\/([\w-]+\.(jpg|png|webp))$/);
-    if (m && one('SELECT 1 x FROM products WHERE photo=?', m[1]))
+    if (m && one('SELECT 1 x FROM products, json_each(products.photos) j WHERE j.value=?', m[1]))
       return send(res, 200, fs.readFileSync(path.join(UP, m[1])), TYPES[m[2]], 'public, max-age=86400');
 
     // ደረሰኝ ለገዢው፣ ለነጋዴው እና ለአስተዳዳሪው ብቻ
