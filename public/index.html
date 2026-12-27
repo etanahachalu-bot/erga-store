@@ -28,6 +28,9 @@ label{font-size:13px;color:var(--mute)}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid #8883;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{flex:1;background:none;color:var(--mute);font-size:12px;padding:6px 2px}nav button.on{color:var(--brand)}
 nav b{display:block;font-size:20px}
+.check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:8px 0}
+.check input{width:20px;height:20px;margin:0;accent-color:var(--brand)}
+fieldset{border:0;padding:0;min-width:0}
 img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 </style>
 </head>
@@ -39,7 +42,7 @@ img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 const T = {
  am:{brand:'ኤርጋ ስቶር',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
  payto:'ይህን መጠን ወደ ነጋዴው ያስተላልፉ፦',receipt:'የክፍያ ደረሰኝ ፎቶ (screenshot)',name:'ሙሉ ስም',phone:'ስልክ',address:'አድራሻ (ሰፈር፣ ምልክት)',order:'ትዕዛዝ ላክ',sent:'ትዕዛዙ ተልኳል!',
- register:'ሱቅዎን ያስመዝግቡ',shopname:'የሱቅ ስም',payinfo:'የክፍያ መረጃ (ባንክ/ቴሌብር፣ ቁጥር፣ የባለቤት ስም)',save:'አስቀምጥ',pending:'ሱቅዎ ማጽደቂያ እየጠበቀ ነው።',suspended:'ሱቅዎ ታግዷል።',
+ register:'ሱቅዎን ያስመዝግቡ',shopname:'የሱቅ ስም',payinfo:'ክፍያ የሚቀበሉበት (አንዱን ወይም ሁለቱንም ይምረጡ)',usetele:'ቴሌብር',usebank:'የባንክ አካውንት',teleno:'የቴሌብር ቁጥር',holder:'የባለቤት ስም',bankn:'የባንክ ስም',bankno:'የአካውንት ቁጥር',pick_payment:'ቢያንስ አንድ የክፍያ አይነት ይምረጡ',save:'አስቀምጥ',pending:'ሱቅዎ ማጽደቂያ እየጠበቀ ነው።',suspended:'ሱቅዎ ታግዷል።',
  newp:'አዲስ እቃ',edit:'አስተካክል',del:'ሰርዝ',pname:'የእቃ ስም',descr:'መግለጫ',price:'ዋጋ (ብር)',stock:'ብዛት',photo:'ፎቶ',myp:'እቃዎቼ',myo:'የመጡ ትዕዛዞች',settings:'የሱቅ መረጃ',
  see:'ደረሰኝ እይ',confirm:'ክፍያ ደርሷል',reject:'አልደረሰም',deliver:'ተልኳል',approve:'አጽድቅ',suspend:'አግድ',
  warn:'⚠️ ከማረጋገጥዎ በፊት ገንዘቡ በራስዎ ባንክ/ቴሌብር መግባቱን ይመልከቱ። ደረሰኝ ፎቶ ሊጭበረበር ይችላል።',
@@ -47,7 +50,7 @@ const T = {
  sure:'እርግጠኛ ነዎት?',close:'ሱቄን ዝጋና ውጣ',closesure:'ሱቅዎ፣ እቃዎችዎ እና የክፍያ መረጃዎ ይሰረዛሉ። መመለስ አይቻልም። እርግጠኛ ነዎት?',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
  en:{brand:'Erga Store',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
  payto:'Transfer this amount to the merchant:',receipt:'Payment receipt (screenshot)',name:'Full name',phone:'Phone',address:'Address (area, landmark)',order:'Place order',sent:'Order sent!',
- register:'Register your shop',shopname:'Shop name',payinfo:'Payment details (bank/Telebirr, number, account name)',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
+ register:'Register your shop',shopname:'Shop name',payinfo:'How you get paid (choose one or both)',usetele:'Telebirr',usebank:'Bank account',teleno:'Telebirr number',holder:'Account holder name',bankn:'Bank name',bankno:'Account number',pick_payment:'Choose at least one payment method',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
  newp:'New item',edit:'Edit',del:'Delete',pname:'Item name',descr:'Description',price:'Price (ETB)',stock:'Quantity',photo:'Photo',myp:'My items',myo:'Incoming orders',settings:'Shop details',
  see:'View receipt',confirm:'Money received',reject:'Not received',deliver:'Sent',approve:'Approve',suspend:'Suspend',
  warn:'⚠️ Before confirming, check that the money is in your own bank/Telebirr account. Receipt screenshots can be faked.',
@@ -80,6 +83,8 @@ async function shrink(file){
 }
 const form = f => Object.fromEntries(new FormData(f));
 const field = (n,l,v='',extra='') => `<label>${t(l)}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
+const method = (key,label,on,inner) => `<label class="check"><input type="checkbox" name="use_${key}" data-method="${key}" ${on?'checked':''}>${t(label)}</label>
+  <fieldset id="m-${key}" ${on?'':'hidden disabled'}>${inner}</fieldset>`;
 const pic = p => p.photo ? `<div class="pic" style="background-image:url('/photo/${esc(p.photo)}')"></div>` : '<div class="pic">🛍</div>';
 const itemsText = o => JSON.parse(o.items).map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>');
 const empty = () => `<p class="mute">${t('empty')}</p>`;
@@ -125,7 +130,11 @@ const views = {
   async sell(){
     me = await api('/api/me'); const s=me.shop;
     const shopForm = `<form class="card" id="shopform">${field('name','shopname',s?.name,'required maxlength="60"')}${field('phone','phone',s?.phone,'required type="tel"')}
-      <label>${t('payinfo')}<textarea name="pay_info" rows="3" required maxlength="300">${esc(s?.pay_info)}</textarea></label><button>${t('save')}</button></form>`;
+      <p>${t('payinfo')}</p>
+      ${s?.pay_info && !s.tele_no && !s.bank_no ? `<div class="pay">${esc(s.pay_info)}</div>` : ''}
+      ${method('tele','usetele',s?.tele_no, field('tele_no','teleno',s?.tele_no,'required type="tel" maxlength="20"')+field('tele_name','holder',s?.tele_name,'required maxlength="60"'))}
+      ${method('bank','usebank',s?.bank_no, field('bank','bankn',s?.bank,'required maxlength="40"')+field('bank_no','bankno',s?.bank_no,'required inputmode="numeric" maxlength="30"')+field('bank_name','holder',s?.bank_name,'required maxlength="60"'))}
+      <button>${t('save')}</button></form>`;
     const leave = `<p><button class="danger" data-close="1">${t('close')}</button></p>`;
     if(!s) return `<h2>${t('register')}</h2>${shopForm}`;
     if(s.status!=='approved') return `<p class="card">${t(s.status)}</p><h2>${t('settings')}</h2>${shopForm}${leave}`;
@@ -169,6 +178,10 @@ const saveCart = ()=>store.set('cart',cart);
 
 $('#lang').onclick=()=>{lang=lang==='am'?'en':'am';store.set('lang',lang);render()};
 document.addEventListener('input',e=>{ if(e.target.id==='q'){query=e.target.value;$('#grid').innerHTML=grid()} });
+document.addEventListener('change',e=>{
+  const k=e.target.dataset.method; if(!k) return;
+  const box=$('#m-'+k); box.hidden=box.disabled=!e.target.checked;
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(d.tab){tab=d.tab;render();scrollTo(0,0)}
