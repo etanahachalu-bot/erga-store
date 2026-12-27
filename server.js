@@ -56,6 +56,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS users(
   tg TEXT PRIMARY KEY, role TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
   fin TEXT NOT NULL DEFAULT '', fin_hash TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT '', selfie TEXT NOT NULL DEFAULT '',
   code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'none', consent_at TEXT NOT NULL DEFAULT '')`);
+if (!db.prepare('PRAGMA table_info(users)').all().some(c => c.name === 'num_ok'))
+  db.exec('ALTER TABLE users ADD COLUMN num_ok INTEGER NOT NULL DEFAULT 0');
 const one = (q, ...a) => db.prepare(q).get(...a);
 const all = (q, ...a) => db.prepare(q).all(...a);
 const run = (q, ...a) => db.prepare(q).run(...a);
@@ -184,8 +186,8 @@ const routes = [
     if (one("SELECT 1 x FROM users WHERE fin_hash=? AND tg<>?", hash, u.id)) throw new Fail(409, 'fin_used');
     if (!b.card || !b.selfie) throw new Fail(400, 'need_photo');
     const card = sealImage(b.card), selfie = sealImage(b.selfie);
-    run("UPDATE users SET role=?,name=?,phone=?,fin=?,fin_hash=?,card=?,selfie=?,status='pending',consent_at=CURRENT_TIMESTAMP WHERE tg=?",
-      b.role, name, phone, seal(Buffer.from(fin)).toString('base64'), hash, card, selfie, u.id);
+    run("UPDATE users SET role=?,name=?,phone=?,fin=?,fin_hash=?,card=?,selfie=?,status='pending',consent_at=CURRENT_TIMESTAMP,num_ok=? WHERE tg=?",
+      b.role, name, phone, seal(Buffer.from(fin)).toString('base64'), hash, card, selfie, b.num_ok === true ? 1 : 0, u.id);
     ADMINS.forEach(a => notify(a, `🪪 አዲስ ምዝገባ ማጽደቂያ ይጠብቃል (${b.role}): ${name}`));
     return { ok: true };
   }],
@@ -193,7 +195,7 @@ const routes = [
   ['GET', /^\/api\/admin\/users$/, u => {
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
     return all("SELECT * FROM users WHERE status<>'none' ORDER BY status<>'pending', name")
-      .map(x => ({ tg: x.tg, role: x.role, name: x.name, phone: x.phone, code: x.code, status: x.status,
+      .map(x => ({ tg: x.tg, role: x.role, name: x.name, phone: x.phone, code: x.code, status: x.status, num_ok: x.num_ok,
         fin: x.fin ? unseal(Buffer.from(x.fin, 'base64')).toString() : '' }));
   }],
   ['POST', /^\/api\/admin\/users\/(\d+)$/, (u, b, id) => {
