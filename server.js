@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS orders(
   total INTEGER NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL, address TEXT NOT NULL,
   receipt TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'review', created TEXT DEFAULT CURRENT_TIMESTAMP);
 `);
+// የድሮ ዳታቤዝ ላይ አዲሶቹን አምዶች መጨመር
+const cols = db.prepare('PRAGMA table_info(shops)').all().map(c => c.name);
+for (const c of ['tele_no', 'tele_name', 'bank', 'bank_no', 'bank_name'])
+  if (!cols.includes(c)) db.exec(`ALTER TABLE shops ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
 const one = (q, ...a) => db.prepare(q).get(...a);
 const all = (q, ...a) => db.prepare(q).all(...a);
 const run = (q, ...a) => db.prepare(q).run(...a);
@@ -107,13 +111,21 @@ const routes = [
     WHERE p.active=1 AND s.status='approved' ORDER BY p.id DESC`)],
 
   ['POST', /^\/api\/shop$/, (u, b) => {
-    const name = str(b.name, 60), phone = str(b.phone, 20), pay = str(b.pay_info, 300);
+    const name = str(b.name, 60), phone = str(b.phone, 20);
+    if (!b.use_tele && !b.use_bank) throw new Fail(400, 'pick_payment');
+    const tele = b.use_tele ? [str(b.tele_no, 20), str(b.tele_name, 60)] : ['', ''];
+    const bank = b.use_bank ? [str(b.bank, 40), str(b.bank_no, 30), str(b.bank_name, 60)] : ['', '', ''];
+    const pay = [
+      b.use_tele && `ቴሌብር / Telebirr: ${tele[0]}\n${tele[1]}`,
+      b.use_bank && `${bank[0]}: ${bank[1]}\n${bank[2]}`,
+    ].filter(Boolean).join('\n\n');
     const s = myShop(u);
     if (s) run('UPDATE shops SET name=?,phone=?,pay_info=? WHERE id=?', name, phone, pay, s.id);
     else {
       run('INSERT INTO shops(owner,name,phone,pay_info) VALUES(?,?,?,?)', u.id, name, phone, pay);
       ADMINS.forEach(a => notify(a, `🆕 አዲስ ነጋዴ ማጽደቂያ ይጠብቃል / New shop: ${name} (${phone})`));
     }
+    run('UPDATE shops SET tele_no=?,tele_name=?,bank=?,bank_no=?,bank_name=? WHERE owner=?', ...tele, ...bank, u.id);
     return myShop(u);
   }],
 
@@ -124,7 +136,7 @@ const routes = [
     if (one("SELECT 1 x FROM orders WHERE shop_id=? AND status IN ('review','confirmed')", s.id)) throw new Fail(409, 'open_orders');
     const photos = all('SELECT photo FROM products WHERE shop_id=? AND photo IS NOT NULL', s.id);
     run('UPDATE products SET active=0,photo=NULL WHERE shop_id=?', s.id);
-    run("UPDATE shops SET owner=?,phone='',pay_info='',status='closed' WHERE id=?", `closed:${s.id}`, s.id);
+    run("UPDATE shops SET owner=?,phone='',pay_info='',tele_no='',tele_name='',bank='',bank_no='',bank_name='',status='closed' WHERE id=?", `closed:${s.id}`, s.id);
     for (const p of photos) fs.rmSync(path.join(UP, p.photo), { force: true });
     ADMINS.forEach(a => notify(a, `🚪 ነጋዴ ወጥቷል / Shop closed: ${s.name}`));
     return { ok: true };
