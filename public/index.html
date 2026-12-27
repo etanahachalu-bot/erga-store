@@ -31,6 +31,7 @@ nav b{display:block;font-size:20px}
 .check{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:8px 0}
 .check input{width:20px;height:20px;margin:0;accent-color:var(--brand)}
 fieldset{border:0;padding:0;min-width:0}
+video{width:100%;border-radius:12px;background:#000}[hidden]{display:none!important}
 img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 </style>
 </head>
@@ -40,22 +41,22 @@ img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 <nav id="nav"></nav>
 <script>
 const T = {
- am:{brand:'ኤርጋ ስቶር',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
+ am:{brand:'ኤርጋ ስቶር',account:'ምዝገባ',regh:'በፋይዳ ይመዝገቡ',iam:'ምን ሆነው ነው የሚገቡት?',buyer:'ገዢ (Buyer)',seller:'ሻጭ (Sell)',fin:'የፋይዳ ቁጥር (FAN 16 ወይም FIN 12 አሃዝ)',card:'የፋይዳ ካርድዎን ፎቶ አንሱ (ፊት ለፊት)',selfie:'ይህን ኮድ በወረቀት ጽፈው ይዘው ፊትዎን ያንሱ፦',consent:'የፋይዳ መረጃዬና ፎቶዎቼ ማንነቴን ለማረጋገጥ እና ማጭበርበር ሲፈጠር ለመከታተል እንዲቀመጡ እስማማለሁ።',send:'ለማጽደቅ ላክ',upending:'ምዝገባዎ ማጽደቂያ እየጠበቀ ነው።',urejected:'ምዝገባዎ አልጸደቀም። እንደገና ይላኩ።',ublocked:'መለያዎ ታግዷል።',verify_first:'መጀመሪያ ተመዝግበው ማጽደቅ ያስፈልጋል።',bad_fin:'የፋይዳ ቁጥሩ 12 ወይም 16 አሃዝ መሆን አለበት',fin_used:'ይህ የፋይዳ ቁጥር ተመዝግቧል',not_configured:'ምዝገባ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',users:'የተጠቃሚ ምዝገባዎች',viewid:'ካርድና ፊት እይ',compare:'ፊቱ ከካርዱ ጋር መመሳሰሉን፣ ስምና ቁጥሩ መግጠሙን እና ኮዱን ያረጋግጡ፦',block:'አግድ መለያ',erase:'መረጃ ሰርዝ',blocked:'ታግዷል',snapid:'📷 ካሜራ ክፈት',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
  payto:'ይህን መጠን ወደ ነጋዴው ያስተላልፉ፦',receipt:'የክፍያ ደረሰኝ ፎቶ (screenshot)',name:'ሙሉ ስም',phone:'ስልክ',address:'አድራሻ (ሰፈር፣ ምልክት)',order:'ትዕዛዝ ላክ',sent:'ትዕዛዙ ተልኳል!',
  register:'ሱቅዎን ያስመዝግቡ',shopname:'የሱቅ ስም',payinfo:'ክፍያ የሚቀበሉበት (አንዱን ወይም ሁለቱንም ይምረጡ)',usetele:'ቴሌብር',usebank:'የባንክ አካውንት',teleno:'የቴሌብር ቁጥር',holder:'የባለቤት ስም',bankn:'የባንክ ስም',bankno:'የአካውንት ቁጥር',pick_payment:'ቢያንስ አንድ የክፍያ አይነት ይምረጡ',save:'አስቀምጥ',pending:'ሱቅዎ ማጽደቂያ እየጠበቀ ነው።',suspended:'ሱቅዎ ታግዷል።',
- newp:'አዲስ እቃ',edit:'አስተካክል',del:'ሰርዝ',pname:'የእቃ ስም',descr:'መግለጫ',price:'ዋጋ (ብር)',stock:'ብዛት',photo:'ፎቶ',myp:'እቃዎቼ',myo:'የመጡ ትዕዛዞች',settings:'የሱቅ መረጃ',
- see:'ደረሰኝ እይ',confirm:'ክፍያ ደርሷል',reject:'አልደረሰም',deliver:'ተልኳል',approve:'አጽድቅ',suspend:'አግድ',
+ newp:'አዲስ እቃ',edit:'አስተካክል',del:'ሰርዝ',pname:'የእቃ ስም',descr:'መግለጫ',price:'ዋጋ (ብር)',stock:'ብዛት (ስንት ፍሬ አለዎት?)',writecode:'ይህን ኮድ በወረቀት ላይ በትልቁ ጽፈው ከእቃው አጠገብ አድርገው አብረው ያንሱ፦',checkcode:'ፎቶው ላይ ይህ ኮድ በወረቀት መኖሩን ያረጋግጡ፦',brandname:'የብራንድ ስም (ካለው)',cond:'የእቃው ሁኔታ',cnew:'አዲስ',cused:'ያገለገለ',photo:'ፎቶ',myp:'እቃዎቼ',myo:'የመጡ ትዕዛዞች',settings:'የሱቅ መረጃ',
+ see:'ደረሰኝ እይ',confirm:'ክፍያ ደርሷል',reject:'አልደረሰም',decline:'ውድቅ አድርግ',deliver:'ተልኳል',approve:'አጽድቅ',suspend:'አግድ',
  warn:'⚠️ ከማረጋገጥዎ በፊት ገንዘቡ በራስዎ ባንክ/ቴሌብር መግባቱን ይመልከቱ። ደረሰኝ ፎቶ ሊጭበረበር ይችላል።',
  review:'በማረጋገጥ ላይ',confirmed:'ተረጋግጧል',delivered:'ተልኳል',rejected:'ውድቅ',approved:'ጸድቋል',wait:'በመጠባበቅ',
- sure:'እርግጠኛ ነዎት?',close:'ሱቄን ዝጋና ውጣ',closesure:'ሱቅዎ፣ እቃዎችዎ እና የክፍያ መረጃዎ ይሰረዛሉ። መመለስ አይቻልም። እርግጠኛ ነዎት?',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
- en:{brand:'Erga Store',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
+ sure:'እርግጠኛ ነዎት?',close:'ሱቅ ለመዝጋት ጠይቅ',closesure:'ሱቅዎን መዝጋት ይፈልጋሉ? ከተዘጋ እቃዎችዎና የክፍያ መረጃዎ ይሰረዛሉ።',closewait:'የመዝጋት ጥያቄዎ ፈቃድ እየጠበቀ ነው።',asked:'ጥያቄዎ ተልኳል።',wantsclose:'መውጣት ይፈልጋል',allowclose:'መዝጋት ፍቀድ',keep:'አትፍቀድ',newitems:'ማጽደቂያ የሚጠብቁ እቃዎች',shops:'ሱቆች',take:'📷 የእቃውን ፎቶ አንሳ',snap:'አንሳ',retake:'እንደገና አንሳ',cancel:'ተው',own:'እጅዎ ላይ ያለውን እቃ ራሱን ያንሱ። ከጋለሪ መጫን አይቻልም።',need_photo:'የእቃውን ፎቶ ያንሱ',no_camera:'ካሜራ መክፈት አልተቻለም። በስልክዎ ቴሌግራም ይክፈቱና የካሜራ ፈቃድ ይስጡ።',changed:'እቃው ተቀይሯል፣ እንደገና ይመልከቱ',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
+ en:{brand:'Erga Store',account:'Register',regh:'Register with Fayda',iam:'How are you joining?',buyer:'Buyer',seller:'Seller',fin:'Fayda number (16-digit FAN or 12-digit FIN)',card:'Photograph the front of your Fayda card',selfie:'Write this code on paper, hold it and photograph your face:',consent:'I agree that my Fayda details and photos are stored to verify my identity and to follow up fraud.',send:'Send for approval',upending:'Your registration is waiting for approval.',urejected:'Your registration was not approved. Send it again.',ublocked:'Your account is blocked.',verify_first:'You need to register and be approved first.',bad_fin:'The Fayda number must be 12 or 16 digits',fin_used:'This Fayda number is already registered',not_configured:'Registration is not set up yet. Contact the admin.',users:'User registrations',viewid:'View card and face',compare:'Check that the face matches the card, the name and number match, and the code is:',block:'Block account',erase:'Delete data',blocked:'Blocked',snapid:'📷 Open camera',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
  payto:'Transfer this amount to the merchant:',receipt:'Payment receipt (screenshot)',name:'Full name',phone:'Phone',address:'Address (area, landmark)',order:'Place order',sent:'Order sent!',
  register:'Register your shop',shopname:'Shop name',payinfo:'How you get paid (choose one or both)',usetele:'Telebirr',usebank:'Bank account',teleno:'Telebirr number',holder:'Account holder name',bankn:'Bank name',bankno:'Account number',pick_payment:'Choose at least one payment method',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
- newp:'New item',edit:'Edit',del:'Delete',pname:'Item name',descr:'Description',price:'Price (ETB)',stock:'Quantity',photo:'Photo',myp:'My items',myo:'Incoming orders',settings:'Shop details',
- see:'View receipt',confirm:'Money received',reject:'Not received',deliver:'Sent',approve:'Approve',suspend:'Suspend',
+ newp:'New item',edit:'Edit',del:'Delete',pname:'Item name',descr:'Description',price:'Price (ETB)',stock:'Quantity (how many do you have?)',writecode:'Write this code large on paper, put it next to the item and photograph both:',checkcode:'Check that the paper in the photo shows this code:',brandname:'Brand name (if any)',cond:'Condition',cnew:'New',cused:'Used',photo:'Photo',myp:'My items',myo:'Incoming orders',settings:'Shop details',
+ see:'View receipt',confirm:'Money received',reject:'Not received',decline:'Reject',deliver:'Sent',approve:'Approve',suspend:'Suspend',
  warn:'⚠️ Before confirming, check that the money is in your own bank/Telebirr account. Receipt screenshots can be faked.',
  review:'Checking payment',confirmed:'Confirmed',delivered:'Sent',rejected:'Rejected',approved:'Approved',wait:'Pending',
- sure:'Are you sure?',close:'Close my shop and leave',closesure:'Your shop, items and payment details will be deleted. This cannot be undone. Are you sure?',closed:'Your shop is closed.',open_orders:'You have unfinished orders. Complete them first (if your shop is suspended, contact the admin).',required:'Fill in all fields',open_in_telegram:'Open this app from Telegram',out_of_stock:'Not enough stock',price_changed:'A price changed. Check your cart again.',bad_image:'Image not accepted (JPG/PNG under 4MB)',error:'Something went wrong, try again'}
+ sure:'Are you sure?',close:'Ask to close my shop',closesure:'Do you want to close your shop? Once closed, your items and payment details are deleted.',closewait:'Your request to close is waiting for permission.',asked:'Request sent.',wantsclose:'Wants to leave',allowclose:'Allow closing',keep:'Decline',newitems:'Items waiting for approval',shops:'Shops',take:'📷 Take a photo of the item',snap:'Capture',retake:'Retake',cancel:'Cancel',own:'Photograph the actual item you have. Gallery uploads are not allowed.',need_photo:'Take a photo of the item',no_camera:'Could not open the camera. Use Telegram on your phone and allow camera access.',changed:'The item changed, look again',closed:'Your shop is closed.',open_orders:'You have unfinished orders. Complete them first (if your shop is suspended, contact the admin).',required:'Fill in all fields',open_in_telegram:'Open this app from Telegram',out_of_stock:'Not enough stock',price_changed:'A price changed. Check your cart again.',bad_image:'Image not accepted (JPG/PNG under 4MB)',error:'Something went wrong, try again'}
 };
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const store = {get:(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},set:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}}};
@@ -85,17 +86,22 @@ const form = f => Object.fromEntries(new FormData(f));
 const field = (n,l,v='',extra='') => `<label>${t(l)}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const method = (key,label,on,inner) => `<label class="check"><input type="checkbox" name="use_${key}" data-method="${key}" ${on?'checked':''}>${t(label)}</label>
   <fieldset id="m-${key}" ${on?'':'hidden disabled'}>${inner}</fieldset>`;
+const tags = p => `<div class="mute">${p.brand?esc(p.brand)+' · ':''}${p.cond?`<span class="pill">${t('c'+p.cond)}</span>`:''}</div>`;
 const pic = p => p.photo ? `<div class="pic" style="background-image:url('/photo/${esc(p.photo)}')"></div>` : '<div class="pic">🛍</div>';
 const itemsText = o => JSON.parse(o.items).map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>');
 const empty = () => `<p class="mute">${t('empty')}</p>`;
 let busy=false;
 async function act(fn){ if(busy) return; busy=true; try{ await fn(); }catch(e){ say(t(e.message)); } finally{ busy=false; } }
 
+const can = role => me.admin || (me.user?.status==='approved' && me.user.role===role);
 function cartLines(){
   return Object.entries(cart).map(([id,qty])=>({p:products.find(p=>p.id==id),qty})).filter(l=>l.p);
 }
 function nav(){
-  const tabs=[['shop','🏬'],['cart','🛒'],['orders','📋'],['sell','🏷'],...(me.admin?[['admin','🛡']]:[])];
+  const tabs = me.admin ? [['shop','🏬'],['cart','🛒'],['orders','📋'],['sell','🏷'],['admin','🛡']]
+    : can('seller') ? [['shop','🏬'],['sell','🏷']]
+    : can('buyer') ? [['shop','🏬'],['cart','🛒'],['orders','📋']]
+    : [['shop','🏬'],['cart','🛒'],['account','🪪']];
   const n = cartLines().reduce((a,l)=>a+l.qty,0);
   $('#nav').innerHTML = tabs.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b>${i}</b>${t(k)}${k==='cart'&&n?` (${n})`:''}</button>`).join('');
   $('#title').textContent=t('brand'); $('#lang').textContent = lang==='am'?'English':'አማርኛ'; document.documentElement.lang=lang;
@@ -106,10 +112,22 @@ const views = {
     products = await api('/api/products');
     return `<input id="q" placeholder="${t('search')}" value="${esc(query)}"><div class="grid" id="grid">${grid()}</div>`;
   },
+  async account(){
+    me = await api('/api/me'); const u=me.user;
+    if(u.status==='approved'){ tab=u.role==='seller'?'sell':'shop'; return views[tab](); }
+    if(u.status==='pending'||u.status==='blocked') return `<p class="card">${t('u'+u.status)}</p>`;
+    return `<h2>${t('regh')}</h2>${u.status==='rejected'?`<p class="card">${t('urejected')}</p>`:''}<form class="card" id="regform">
+      <p>${t('iam')}</p><div class="row" style="justify-content:flex-start;gap:24px">${['buyer','seller'].map(r=>`<label class="check"><input type="radio" name="role" value="${r}" required>${t(r)}</label>`).join('')}</div>
+      ${field('name','name','','required maxlength="60"')}${field('phone','phone','','required type="tel"')}${field('fin','fin','','required inputmode="numeric" maxlength="19"')}
+      <p>${t('card')}</p>${camBox('card','environment','snapid')}
+      <div class="pay">${t('selfie')}<h2>${esc(u.code)}</h2></div>${camBox('selfie','user','snapid')}
+      <label class="check"><input type="checkbox" name="consent" required>${t('consent')}</label><button>${t('send')}</button></form>`;
+  },
   async cart(){
+    if(!can('buyer')) return `<p class="card">${t('verify_first')}</p>`;
     products = await api('/api/products');
     const groups = {}; cartLines().forEach(l=>(groups[l.p.shop_id]??=[]).push(l));
-    const saved = store.get('buyer',{});
+    const saved = me.admin ? store.get('buyer',{}) : {...store.get('buyer',{}), name:me.user.name, phone:me.user.phone};
     return `<div class="stack">${Object.values(groups).map(ls=>{
       const s=ls[0].p, total=ls.reduce((a,l)=>a+l.p.price*l.qty,0);
       return `<form class="card" data-order="${s.shop_id}" data-total="${total}"><h2>${esc(s.shop)}</h2>
@@ -118,7 +136,7 @@ const views = {
         <button type="button" class="ghost" data-qty="${l.p.id}" data-d="1">+</button></span></div>`).join('')}
       <h2>${t('total')}: ${money(total)}</h2>
       <div>${t('payto')}</div><div class="pay">${esc(s.pay_info)}</div>
-      ${field('name','name',saved.name,'required')}${field('phone','phone',saved.phone,'required type="tel"')}${field('address','address',saved.address,'required')}
+      ${field('name','name',saved.name,me.admin?'required':'readonly')}${field('phone','phone',saved.phone,me.admin?'required type="tel"':'readonly')}${field('address','address',saved.address,'required')}
       <label>${t('receipt')}<input type="file" name="receipt" accept="image/*" required></label>
       <button>${t('order')}</button></form>`}).join('') || empty()}</div>`;
   },
@@ -135,7 +153,7 @@ const views = {
       ${method('tele','usetele',s?.tele_no, field('tele_no','teleno',s?.tele_no,'required type="tel" maxlength="20"')+field('tele_name','holder',s?.tele_name,'required maxlength="60"'))}
       ${method('bank','usebank',s?.bank_no, field('bank','bankn',s?.bank,'required maxlength="40"')+field('bank_no','bankno',s?.bank_no,'required inputmode="numeric" maxlength="30"')+field('bank_name','holder',s?.bank_name,'required maxlength="60"'))}
       <button>${t('save')}</button></form>`;
-    const leave = `<p><button class="danger" data-close="1">${t('close')}</button></p>`;
+    const leave = s?.close_req ? `<p class="card">${t('closewait')}</p>` : `<p><button class="danger" data-close="1">${t('close')}</button></p>`;
     if(!s) return `<h2>${t('register')}</h2>${shopForm}`;
     if(s.status!=='approved') return `<p class="card">${t(s.status)}</p><h2>${t('settings')}</h2>${shopForm}${leave}`;
     const [mine,orders] = await Promise.all([api('/api/my/products'),api('/api/my/orders')]);
@@ -148,16 +166,35 @@ const views = {
       ${o.status==='confirmed'?`<button data-status="delivered" data-id="${o.id}">${t('deliver')}</button>`:''}</div></div>`).join('')||empty()}</div>
     <h2 id="ph">${t('newp')}</h2><form class="card" id="pform"><input type="hidden" name="id">
       ${field('name','pname','','required maxlength="80"')}${field('price','price','','required type="number" min="1"')}${field('stock','stock','1','required type="number" min="0"')}
+      ${field('brand','brandname','','maxlength="40"')}
+      <p>${t('cond')}</p><div class="row" style="justify-content:flex-start;gap:24px">${['new','used'].map(c=>`<label class="check"><input type="radio" name="cond" value="${c}" required>${t('c'+c)}</label>`).join('')}</div>
       <label>${t('descr')}<textarea name="descr" rows="2" maxlength="500"></textarea></label>
-      <label>${t('photo')}<input type="file" name="photo" accept="image/*"></label><button>${t('save')}</button></form>
-    <h2>${t('myp')}</h2><div class="grid">${mine.map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="mute">${t('stock')}: ${p.stock}</div>
+      <p class="mute">${t('own')}</p>
+      <div class="pay">${t('writecode')}<h2>${esc(s.code)}</h2></div>
+      ${camBox('photo','environment','take')}<button>${t('save')}</button></form>
+    <h2>${t('myp')}</h2><div class="grid">${mine.map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b>${tags(p)}<div class="price">${money(p.price)}</div><div class="mute">${t('stock')}: ${p.stock}</div>${p.approved?'':`<span class="pill">${t('wait')}</span>`}
       <div class="row"><button class="ghost" data-edit="${p.id}">${t('edit')}</button><button class="danger" data-del="${p.id}">${t('del')}</button></div></div>`).join('')}</div>
     <h2>${t('settings')}</h2>${shopForm}${leave}`;
   },
   async admin(){
-    const shops = await api('/api/admin/shops');
-    return `<div class="stack">${shops.map(s=>`<div class="card"><div class="row"><b>${esc(s.name)}</b><span class="pill">${t(s.status==='pending'?'wait':s.status)}</span></div>
+    const [shops,items,users] = await Promise.all([api('/api/admin/shops'),api('/api/admin/products'),api('/api/admin/users')]);
+    window.items=items;
+    return `<h2>${t('users')}</h2><div class="stack">${users.map(x=>`<div class="card">
+      <div class="row"><b>${esc(x.name)} · ${t(x.role)}</b><span class="pill">${t(x.status==='pending'?'wait':x.status)}</span></div>
+      <p class="mute">${esc(x.phone)} · ID ${esc(x.tg)}<br>Fayda: ${esc(x.fin)||'—'}</p>
+      <div class="pay">${t('compare')} <b>${esc(x.code)}</b></div>
+      <div class="row">${x.status==='rejected'?'':`<button class="ghost" data-view="${x.tg}">${t('viewid')}</button>`}
+      ${x.status==='pending'?`<button data-user="${x.tg}" data-v="approved">${t('approve')}</button><button class="danger" data-user="${x.tg}" data-v="rejected">${t('decline')}</button>`:''}
+      ${x.status==='approved'?`<button class="danger" data-user="${x.tg}" data-v="blocked">${t('block')}</button>`:''}
+      ${x.status==='blocked'?`<button data-user="${x.tg}" data-v="approved">${t('approve')}</button>`:''}
+      ${x.status!=='pending'?`<button class="ghost" data-user="${x.tg}" data-v="deleted">${t('erase')}</button>`:''}</div></div>`).join('')||empty()}</div>
+    <h2>${t('newitems')}</h2><div class="stack">${items.map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b>
+      <div class="mute">${esc(p.shop)}</div>${tags(p)}<p>${esc(p.descr)}</p><div class="price">${money(p.price)}</div>
+      <div class="pay">${t('checkcode')} <b>${esc(p.code||'—')}</b></div>
+      <div class="row"><button data-item="${p.id}" data-ok="1">${t('approve')}</button><button class="danger" data-item="${p.id}">${t('decline')}</button></div></div>`).join('')||empty()}</div>
+    <h2>${t('shops')}</h2><div class="stack">${shops.map(s=>`<div class="card"><div class="row"><b>${esc(s.name)}</b><span class="pill">${t(s.status==='pending'?'wait':s.status)}</span></div>
       <p class="mute">${esc(s.phone)} · ID ${esc(s.owner)}</p><p>${esc(s.pay_info)}</p>
+      ${s.close_req?`<p><span class="pill">${t('wantsclose')}</span></p><div class="row"><button class="danger" data-shop="${s.id}" data-v="closed">${t('allowclose')}</button><button class="ghost" data-shop="${s.id}" data-v="keep">${t('keep')}</button></div>`:''}
       <div class="row">${s.status!=='approved'?`<button data-shop="${s.id}" data-v="approved">${t('approve')}</button>`:''}
       ${s.status!=='suspended'?`<button class="danger" data-shop="${s.id}" data-v="suspended">${t('suspend')}</button>`:''}</div></div>`).join('')||empty()}</div>`;
   }
@@ -165,12 +202,34 @@ const views = {
 function grid(){
   const q=query.toLowerCase();
   return products.filter(p=>(p.name+' '+p.shop).toLowerCase().includes(q)).map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b>
-    <div class="mute">${esc(p.shop)}</div><div class="mute">${esc(p.descr)}</div><div class="price">${money(p.price)}</div>
+    <div class="mute">${esc(p.shop)}</div>${tags(p)}<div class="mute">${esc(p.descr)}</div><div class="price">${money(p.price)}</div>
     <button data-add="${p.id}" ${p.stock?'':'disabled'}>${p.stock?t('add'):t('out')}</button></div>`).join('') || empty();
+}
+let stream=null, shots={}, slot=null;
+const camBox = (name,face,label) => `<div class="camslot" data-slot="${name}" data-face="${face}">
+  <video playsinline muted autoplay hidden></video><img class="receipt" hidden alt="">
+  <p class="row"><button type="button" class="ghost" data-cam="open">${t(label)}</button>
+  <button type="button" data-cam="snap" hidden>${t('snap')}</button><button type="button" class="ghost" data-cam="close" hidden>${t('cancel')}</button></p></div>`;
+const camButtons = on => { const q=s=>slot.querySelector(s); q('video').hidden=!on; q('[data-cam=open]').hidden=on; q('[data-cam=snap]').hidden=!on; q('[data-cam=close]').hidden=!on; };
+function stopCam(){ stream?.getTracks().forEach(x=>x.stop()); stream=null; if(slot) camButtons(false); slot=null; }
+async function openCam(box){
+  stopCam();
+  let s; try{ s = await navigator.mediaDevices.getUserMedia({video:{facingMode:box.dataset.face,width:{ideal:1280},height:{ideal:1280}},audio:false}); }
+  catch{ throw new Error('no_camera'); }
+  if(!box.isConnected) return s.getTracks().forEach(x=>x.stop());
+  stopCam(); stream=s; slot=box; const v=box.querySelector('video'); v.srcObject=s; await v.play();
+  delete shots[box.dataset.slot]; box.querySelector('img').hidden=true; camButtons(true);
+}
+function snap(){
+  const v=slot?.querySelector('video'); if(!v?.videoWidth) return;
+  const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement('canvas');
+  c.width=v.videoWidth*k; c.height=v.videoHeight*k; c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const img=slot.querySelector('img'); img.src=shots[slot.dataset.slot]=c.toDataURL('image/jpeg',.82); img.hidden=false;
+  slot.querySelector('[data-cam=open]').textContent=t('retake');
 }
 let version=0;
 async function render(){
-  const v=++version; nav();
+  const v=++version; stopCam(); shots={}; nav();
   try{ const html = await views[tab](); if(v===version){ $('#app').innerHTML=html; nav(); } }
   catch(e){ if(v===version) $('#app').innerHTML=`<p class="card">${t(e.message)}</p>`; }
 }
@@ -188,10 +247,19 @@ document.addEventListener('click',e=>{
   else if(d.add){const p=products.find(p=>p.id==d.add); cart[p.id]=Math.min(p.stock,(cart[p.id]||0)+1); saveCart(); nav(); tg?.HapticFeedback?.impactOccurred('light')}
   else if(d.qty){cart[d.qty]=(cart[d.qty]||0)+Number(d.d); if(cart[d.qty]<=0) delete cart[d.qty]; saveCart(); render()}
   else if(d.status) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/my/orders/'+d.id,{status:d.status}); await render() });
-  else if(d.close) act(async()=>{ if(!await ask(t('closesure')))return; await api('/api/shop',null,'DELETE'); say(t('closed')); await render(); scrollTo(0,0) });
+  else if(d.close) act(async()=>{ if(!await ask(t('closesure')))return; const r=await api('/api/shop',null,'DELETE'); say(t(r.closed?'closed':'asked')); await render(); scrollTo(0,0) });
+  else if(d.cam) act(async()=>{
+    if(d.cam==='open') await openCam(b.closest('.camslot')); else { if(d.cam==='snap') snap(); stopCam(); }
+  });
+  else if(d.view) act(async()=>{ for(const k of ['card','selfie']){
+      const r=await fetch(`/api/admin/users/${d.view}/${k}`,{headers:headers()}); if(!r.ok) throw new Error('error');
+      const img=new Image(); img.className='receipt'; img.src=URL.createObjectURL(await r.blob()); b.closest('.card').append(img); } b.disabled=true });
+  else if(d.user) act(async()=>{ if(d.v!=='approved' && !await ask(t('sure')))return; await api('/api/admin/users/'+d.user,{status:d.v}); await render() });
+  else if(d.item) act(async()=>{ const p=window.items.find(p=>p.id==d.item);
+    try{ await api('/api/admin/products/'+d.item,{ok:!!d.ok,photo:p.photo,name:p.name,descr:p.descr,brand:p.brand,cond:p.cond}) } finally{ await render() } });
   else if(d.shop) act(async()=>{ await api('/api/admin/shops/'+d.shop,{status:d.v}); await render() });
   else if(d.del) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/my/products/'+d.del,null,'DELETE'); await render() });
-  else if(d.edit){const p=window.mine.find(p=>p.id==d.edit), f=$('#pform'); for(const k of ['id','name','price','stock','descr']) f.elements[k].value=p[k]??''; $('#ph').textContent=t('edit'); $('#ph').scrollIntoView()}
+  else if(d.edit){stopCam(); shots={}; $('#pform .camslot img').hidden=true; const p=window.mine.find(p=>p.id==d.edit), f=$('#pform'); for(const k of ['id','name','price','stock','descr','brand','cond']) f.elements[k].value=p[k]??''; $('#ph').textContent=t('edit'); $('#ph').scrollIntoView()}
   else if(d.receipt) act(async()=>{ const r=await fetch('/api/receipt/'+d.receipt,{headers:headers()}); if(!r.ok) throw new Error('error');
     const img=new Image(); img.className='receipt'; img.src=URL.createObjectURL(await r.blob()); b.closest('.card').append(img); b.disabled=true });
 });
@@ -200,8 +268,11 @@ document.addEventListener('submit',e=>{
   act(async()=>{
     const d=form(f), btn=f.querySelector('button:not([type=button])'); btn.disabled=true;
     try{
-      if(f.getAttribute('id')==='shopform'){ await api('/api/shop',d); await render() }
-      else if(f.getAttribute('id')==='pform'){ d.photo=await shrink(f.elements.photo.files[0]); await api('/api/my/products',d); await render() }
+      if(f.getAttribute('id')==='regform'){
+        if(!shots.card||!shots.selfie) throw new Error('need_photo');
+        await api('/api/register',{...d,card:shots.card,selfie:shots.selfie}); await render() }
+      else if(f.getAttribute('id')==='shopform'){ await api('/api/shop',d); await render() }
+      else if(f.getAttribute('id')==='pform'){ if(shots.photo) d.photo=shots.photo; else if(!d.id) throw new Error('need_photo'); await api('/api/my/products',d); await render() }
       else if(f.dataset.order){
         const shop=Number(f.dataset.order), lines=cartLines().filter(l=>l.p.shop_id===shop);
         d.receipt=await shrink(f.elements.receipt.files[0]);
@@ -213,7 +284,7 @@ document.addEventListener('submit',e=>{
     finally{ btn.disabled=false }
   });
 });
-(async()=>{ try{ me=await api('/api/me'); products=await api('/api/products') }catch{} render() })();
+(async()=>{ try{ me=await api('/api/me'); if(!me.admin && me.user.status!=='approved') tab='account'; products=await api('/api/products') }catch{} render() })();
 </script>
 </body>
 </html>
