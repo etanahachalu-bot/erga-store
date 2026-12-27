@@ -41,7 +41,7 @@ img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 <nav id="nav"></nav>
 <script>
 const T = {
- am:{brand:'ኤርጋ ስቶር',account:'ምዝገባ',regh:'በፋይዳ ይመዝገቡ',iam:'ምን ሆነው ነው የሚገቡት?',buyer:'ገዢ (Buyer)',seller:'ሻጭ (Sell)',fin:'የፋይዳ ቁጥር (FAN 16 ወይም FIN 12 አሃዝ)',card:'የፋይዳ ካርድዎን ፎቶ አንሱ (ፊት ለፊት)',selfie:'ይህን ኮድ በወረቀት ጽፈው ይዘው ፊትዎን ያንሱ፦',consent:'የፋይዳ መረጃዬና ፎቶዎቼ ማንነቴን ለማረጋገጥ እና ማጭበርበር ሲፈጠር ለመከታተል እንዲቀመጡ እስማማለሁ።',send:'ለማጽደቅ ላክ',upending:'ምዝገባዎ ማጽደቂያ እየጠበቀ ነው።',urejected:'ምዝገባዎ አልጸደቀም። እንደገና ይላኩ።',ublocked:'መለያዎ ታግዷል።',verify_first:'መጀመሪያ ተመዝግበው ማጽደቅ ያስፈልጋል።',bad_fin:'የፋይዳ ቁጥሩ 12 ወይም 16 አሃዝ መሆን አለበት',fin_used:'ይህ የፋይዳ ቁጥር ተመዝግቧል',not_configured:'ምዝገባ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',users:'የተጠቃሚ ምዝገባዎች',viewid:'ካርድና ፊት እይ',compare:'ፊቱ ከካርዱ ጋር መመሳሰሉን፣ ስምና ቁጥሩ መግጠሙን እና ኮዱን ያረጋግጡ፦',block:'አግድ መለያ',erase:'መረጃ ሰርዝ',blocked:'ታግዷል',snapid:'📷 ካሜራ ክፈት',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
+ am:{brand:'ኤርጋ ስቶር',account:'ምዝገባ',reading:'ቁጥሩን እያነበብኩ ነው…',num_match:'✅ ካርዱ ላይ ያለው ቁጥር ካስገቡት ጋር ይመሳሰላል',num_mismatch:'❌ ካርዱ ላይ ያለው ቁጥር ካስገቡት ጋር አልተመሳሰለም ወይም አይነበብም። ቁጥሩን ያረጋግጡ፤ ካርዱን አቅርበው በበቂ ብርሃን እንደገና ያንሱ።',num_yes:'✅ ቁጥሩ በራስ-ሰር ተመሳክሯል',num_no:'⚠️ ቁጥሩ በራስ-ሰር አልተመሳከረም። ካርዱ ላይ በጥንቃቄ ያመሳክሩ።',regh:'በፋይዳ ይመዝገቡ',iam:'ምን ሆነው ነው የሚገቡት?',buyer:'ገዢ (Buyer)',seller:'ሻጭ (Sell)',fin:'የፋይዳ ቁጥር (FAN 16 ወይም FIN 12 አሃዝ)',card:'ይህን ኮድ በወረቀት ጽፈው ከፋይዳ ካርድዎ አጠገብ አድርገው አብረው ያንሱ፦',selfie:'ፊትዎን ያንሱ',consent:'የፋይዳ መረጃዬና ፎቶዎቼ ማንነቴን ለማረጋገጥ እና ማጭበርበር ሲፈጠር ለመከታተል እንዲቀመጡ እስማማለሁ።',send:'ለማጽደቅ ላክ',upending:'ምዝገባዎ ማጽደቂያ እየጠበቀ ነው።',urejected:'ምዝገባዎ አልጸደቀም። እንደገና ይላኩ።',ublocked:'መለያዎ ታግዷል።',verify_first:'መጀመሪያ ተመዝግበው ማጽደቅ ያስፈልጋል።',bad_fin:'የፋይዳ ቁጥሩ 12 ወይም 16 አሃዝ መሆን አለበት',fin_used:'ይህ የፋይዳ ቁጥር ተመዝግቧል',not_configured:'ምዝገባ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',users:'የተጠቃሚ ምዝገባዎች',viewid:'ካርድና ፊት እይ',compare:'ፊቱ ከካርዱ ጋር መመሳሰሉን፣ ስምና ቁጥሩ መግጠሙን፣ እና ይህ ኮድ በካርዱ ፎቶ ላይ መኖሩን ያረጋግጡ፦',block:'አግድ መለያ',erase:'መረጃ ሰርዝ',blocked:'ታግዷል',snapid:'📷 ካሜራ ክፈት',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
  payto:'ይህን መጠን ወደ ነጋዴው ያስተላልፉ፦',receipt:'የክፍያ ደረሰኝ ፎቶ (screenshot)',name:'ሙሉ ስም',phone:'ስልክ',address:'አድራሻ (ሰፈር፣ ምልክት)',order:'ትዕዛዝ ላክ',sent:'ትዕዛዙ ተልኳል!',
  register:'ሱቅዎን ያስመዝግቡ',shopname:'የሱቅ ስም',payinfo:'ክፍያ የሚቀበሉበት (አንዱን ወይም ሁለቱንም ይምረጡ)',usetele:'ቴሌብር',usebank:'የባንክ አካውንት',teleno:'የቴሌብር ቁጥር',holder:'የባለቤት ስም',bankn:'የባንክ ስም',bankno:'የአካውንት ቁጥር',pick_payment:'ቢያንስ አንድ የክፍያ አይነት ይምረጡ',save:'አስቀምጥ',pending:'ሱቅዎ ማጽደቂያ እየጠበቀ ነው።',suspended:'ሱቅዎ ታግዷል።',
  newp:'አዲስ እቃ',edit:'አስተካክል',del:'ሰርዝ',pname:'የእቃ ስም',descr:'መግለጫ',price:'ዋጋ (ብር)',stock:'ብዛት (ስንት ፍሬ አለዎት?)',writecode:'ይህን ኮድ በወረቀት ላይ በትልቁ ጽፈው ከእቃው አጠገብ አድርገው አብረው ያንሱ፦',checkcode:'ፎቶው ላይ ይህ ኮድ በወረቀት መኖሩን ያረጋግጡ፦',brandname:'የብራንድ ስም (ካለው)',cond:'የእቃው ሁኔታ',cnew:'አዲስ',cused:'ያገለገለ',photo:'ፎቶ',myp:'እቃዎቼ',myo:'የመጡ ትዕዛዞች',settings:'የሱቅ መረጃ',
@@ -49,7 +49,7 @@ const T = {
  warn:'⚠️ ከማረጋገጥዎ በፊት ገንዘቡ በራስዎ ባንክ/ቴሌብር መግባቱን ይመልከቱ። ደረሰኝ ፎቶ ሊጭበረበር ይችላል።',
  review:'በማረጋገጥ ላይ',confirmed:'ተረጋግጧል',delivered:'ተልኳል',rejected:'ውድቅ',approved:'ጸድቋል',wait:'በመጠባበቅ',
  sure:'እርግጠኛ ነዎት?',close:'ሱቅ ለመዝጋት ጠይቅ',closesure:'ሱቅዎን መዝጋት ይፈልጋሉ? ከተዘጋ እቃዎችዎና የክፍያ መረጃዎ ይሰረዛሉ።',closewait:'የመዝጋት ጥያቄዎ ፈቃድ እየጠበቀ ነው።',asked:'ጥያቄዎ ተልኳል።',wantsclose:'መውጣት ይፈልጋል',allowclose:'መዝጋት ፍቀድ',keep:'አትፍቀድ',newitems:'ማጽደቂያ የሚጠብቁ እቃዎች',shops:'ሱቆች',take:'📷 የእቃውን ፎቶ አንሳ',snap:'አንሳ',retake:'እንደገና አንሳ',cancel:'ተው',own:'እጅዎ ላይ ያለውን እቃ ራሱን ያንሱ። ከጋለሪ መጫን አይቻልም።',need_photo:'የእቃውን ፎቶ ያንሱ',no_camera:'ካሜራ መክፈት አልተቻለም። በስልክዎ ቴሌግራም ይክፈቱና የካሜራ ፈቃድ ይስጡ።',changed:'እቃው ተቀይሯል፣ እንደገና ይመልከቱ',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
- en:{brand:'Erga Store',account:'Register',regh:'Register with Fayda',iam:'How are you joining?',buyer:'Buyer',seller:'Seller',fin:'Fayda number (16-digit FAN or 12-digit FIN)',card:'Photograph the front of your Fayda card',selfie:'Write this code on paper, hold it and photograph your face:',consent:'I agree that my Fayda details and photos are stored to verify my identity and to follow up fraud.',send:'Send for approval',upending:'Your registration is waiting for approval.',urejected:'Your registration was not approved. Send it again.',ublocked:'Your account is blocked.',verify_first:'You need to register and be approved first.',bad_fin:'The Fayda number must be 12 or 16 digits',fin_used:'This Fayda number is already registered',not_configured:'Registration is not set up yet. Contact the admin.',users:'User registrations',viewid:'View card and face',compare:'Check that the face matches the card, the name and number match, and the code is:',block:'Block account',erase:'Delete data',blocked:'Blocked',snapid:'📷 Open camera',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
+ en:{brand:'Erga Store',account:'Register',reading:'Reading the number…',num_match:'✅ The number on the card matches what you entered',num_mismatch:'❌ The number on the card does not match or cannot be read. Check the number, then retake the photo closer and in good light.',num_yes:'✅ Number matched automatically',num_no:'⚠️ Number NOT matched automatically. Compare it with the card carefully.',regh:'Register with Fayda',iam:'How are you joining?',buyer:'Buyer',seller:'Seller',fin:'Fayda number (16-digit FAN or 12-digit FIN)',card:'Write this code on paper, put it next to your Fayda card and photograph both:',selfie:'Photograph your face',consent:'I agree that my Fayda details and photos are stored to verify my identity and to follow up fraud.',send:'Send for approval',upending:'Your registration is waiting for approval.',urejected:'Your registration was not approved. Send it again.',ublocked:'Your account is blocked.',verify_first:'You need to register and be approved first.',bad_fin:'The Fayda number must be 12 or 16 digits',fin_used:'This Fayda number is already registered',not_configured:'Registration is not set up yet. Contact the admin.',users:'User registrations',viewid:'View card and face',compare:'Check that the face matches the card, the name and number match, and the card photo shows this code:',block:'Block account',erase:'Delete data',blocked:'Blocked',snapid:'📷 Open camera',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
  payto:'Transfer this amount to the merchant:',receipt:'Payment receipt (screenshot)',name:'Full name',phone:'Phone',address:'Address (area, landmark)',order:'Place order',sent:'Order sent!',
  register:'Register your shop',shopname:'Shop name',payinfo:'How you get paid (choose one or both)',usetele:'Telebirr',usebank:'Bank account',teleno:'Telebirr number',holder:'Account holder name',bankn:'Bank name',bankno:'Account number',pick_payment:'Choose at least one payment method',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
  newp:'New item',edit:'Edit',del:'Delete',pname:'Item name',descr:'Description',price:'Price (ETB)',stock:'Quantity (how many do you have?)',writecode:'Write this code large on paper, put it next to the item and photograph both:',checkcode:'Check that the paper in the photo shows this code:',brandname:'Brand name (if any)',cond:'Condition',cnew:'New',cused:'Used',photo:'Photo',myp:'My items',myo:'Incoming orders',settings:'Shop details',
@@ -119,8 +119,8 @@ const views = {
     return `<h2>${t('regh')}</h2>${u.status==='rejected'?`<p class="card">${t('urejected')}</p>`:''}<form class="card" id="regform">
       <p>${t('iam')}</p><div class="row" style="justify-content:flex-start;gap:24px">${['buyer','seller'].map(r=>`<label class="check"><input type="radio" name="role" value="${r}" required>${t(r)}</label>`).join('')}</div>
       ${field('name','name','','required maxlength="60"')}${field('phone','phone','','required type="tel"')}${field('fin','fin','','required inputmode="numeric" maxlength="19"')}
-      <p>${t('card')}</p>${camBox('card','environment','snapid')}
-      <div class="pay">${t('selfie')}<h2>${esc(u.code)}</h2></div>${camBox('selfie','user','snapid')}
+      <div class="pay">${t('card')}<h2>${esc(u.code)}</h2></div>${camBox('card','environment','snapid')}<p id="numcheck" class="mute"></p>
+      <p>${t('selfie')}</p>${camBox('selfie','user','snapid')}
       <label class="check"><input type="checkbox" name="consent" required>${t('consent')}</label><button>${t('send')}</button></form>`;
   },
   async cart(){
@@ -182,6 +182,7 @@ const views = {
     return `<h2>${t('users')}</h2><div class="stack">${users.map(x=>`<div class="card">
       <div class="row"><b>${esc(x.name)} · ${t(x.role)}</b><span class="pill">${t(x.status==='pending'?'wait':x.status)}</span></div>
       <p class="mute">${esc(x.phone)} · ID ${esc(x.tg)}<br>Fayda: ${esc(x.fin)||'—'}</p>
+      <p>${t(x.num_ok?'num_yes':'num_no')}</p>
       <div class="pay">${t('compare')} <b>${esc(x.code)}</b></div>
       <div class="row">${x.status==='rejected'?'':`<button class="ghost" data-view="${x.tg}">${t('viewid')}</button>`}
       ${x.status==='pending'?`<button data-user="${x.tg}" data-v="approved">${t('approve')}</button><button class="danger" data-user="${x.tg}" data-v="rejected">${t('decline')}</button>`:''}
@@ -206,6 +207,23 @@ function grid(){
     <button data-add="${p.id}" ${p.stock?'':'disabled'}>${p.stock?t('add'):t('out')}</button></div>`).join('') || empty();
 }
 let stream=null, shots={}, slot=null;
+// የካርዱን ቁጥር በስልኩ ላይ ማንበብ (OCR)
+let ocr=null, ocrTries=0, worker=null;
+const script = src => new Promise((ok,no)=>{const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{s.remove();no()}; document.head.append(s)});
+async function readCard(img){
+  try{
+    if(!window.Tesseract) await script('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    worker ??= await Tesseract.createWorker('eng');
+    return (await worker.recognize(img)).data.text;
+  }catch{ return null; } // ማንበቢያው ካልተጫነ አስተዳዳሪው በዓይኑ ያመሳክራል
+}
+const finMatches = (text,fin) => fin.length>=12 && !!text?.split('\n').some(l=>l.replace(/\D/g,'').includes(fin));
+const cleanFin = () => ($('#regform')?.elements.fin.value||'').replace(/[\s-]/g,'');
+async function showCheck(){
+  const out=$('#numcheck'), job=ocr; if(!out||!job) return;
+  out.textContent=t('reading'); const text=await job;
+  if(job===ocr) out.textContent = text===null ? '' : t(finMatches(text,cleanFin())?'num_match':'num_mismatch');
+}
 const camBox = (name,face,label) => `<div class="camslot" data-slot="${name}" data-face="${face}">
   <video playsinline muted autoplay hidden></video><img class="receipt" hidden alt="">
   <p class="row"><button type="button" class="ghost" data-cam="open">${t(label)}</button>
@@ -214,29 +232,30 @@ const camButtons = on => { const q=s=>slot.querySelector(s); q('video').hidden=!
 function stopCam(){ stream?.getTracks().forEach(x=>x.stop()); stream=null; if(slot) camButtons(false); slot=null; }
 async function openCam(box){
   stopCam();
-  let s; try{ s = await navigator.mediaDevices.getUserMedia({video:{facingMode:box.dataset.face,width:{ideal:1280},height:{ideal:1280}},audio:false}); }
+  let s; try{ s = await navigator.mediaDevices.getUserMedia({video:{facingMode:box.dataset.face,width:{ideal:box.dataset.slot==='card'?1920:1280},height:{ideal:box.dataset.slot==='card'?1920:1280}},audio:false}); }
   catch{ throw new Error('no_camera'); }
   if(!box.isConnected) return s.getTracks().forEach(x=>x.stop());
   stopCam(); stream=s; slot=box; const v=box.querySelector('video'); v.srcObject=s; await v.play();
-  delete shots[box.dataset.slot]; box.querySelector('img').hidden=true; camButtons(true);
+  delete shots[box.dataset.slot]; if(box.dataset.slot==='card'){ ocr=null; $('#numcheck').textContent=''; } box.querySelector('img').hidden=true; camButtons(true);
 }
 function snap(){
   const v=slot?.querySelector('video'); if(!v?.videoWidth) return;
-  const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement('canvas');
+  const k=Math.min(1,(slot.dataset.slot==='card'?1800:1280)/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement('canvas');
   c.width=v.videoWidth*k; c.height=v.videoHeight*k; c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   const img=slot.querySelector('img'); img.src=shots[slot.dataset.slot]=c.toDataURL('image/jpeg',.82); img.hidden=false;
   slot.querySelector('[data-cam=open]').textContent=t('retake');
+  if(slot.dataset.slot==='card'){ ocrTries++; ocr=readCard(shots.card); showCheck(); }
 }
 let version=0;
 async function render(){
-  const v=++version; stopCam(); shots={}; nav();
+  const v=++version; stopCam(); shots={}; ocr=null; ocrTries=0; nav();
   try{ const html = await views[tab](); if(v===version){ $('#app').innerHTML=html; nav(); } }
   catch(e){ if(v===version) $('#app').innerHTML=`<p class="card">${t(e.message)}</p>`; }
 }
 const saveCart = ()=>store.set('cart',cart);
 
 $('#lang').onclick=()=>{lang=lang==='am'?'en':'am';store.set('lang',lang);render()};
-document.addEventListener('input',e=>{ if(e.target.id==='q'){query=e.target.value;$('#grid').innerHTML=grid()} });
+document.addEventListener('input',e=>{ if(e.target.name==='fin') showCheck(); if(e.target.id==='q'){query=e.target.value;$('#grid').innerHTML=grid()} });
 document.addEventListener('change',e=>{
   const k=e.target.dataset.method; if(!k) return;
   const box=$('#m-'+k); box.hidden=box.disabled=!e.target.checked;
@@ -270,7 +289,11 @@ document.addEventListener('submit',e=>{
     try{
       if(f.getAttribute('id')==='regform'){
         if(!shots.card||!shots.selfie) throw new Error('need_photo');
-        await api('/api/register',{...d,card:shots.card,selfie:shots.selfie}); await render() }
+        $('#numcheck').textContent=t('reading');
+        const text=await ocr, num_ok=finMatches(text,cleanFin()); await showCheck();
+        // ካልተመሳሰለ እንደገና እንዲያነሱ፤ ከ3 ሙከራ በኋላ ለአስተዳዳሪው በማስጠንቀቂያ ይላካል
+        if(!num_ok && text!==null && ocrTries<3) throw new Error('num_mismatch');
+        await api('/api/register',{...d,card:shots.card,selfie:shots.selfie,num_ok}); await render() }
       else if(f.getAttribute('id')==='shopform'){ await api('/api/shop',d); await render() }
       else if(f.getAttribute('id')==='pform'){ if(shots.photo) d.photo=shots.photo; else if(!d.id) throw new Error('need_photo'); await api('/api/my/products',d); await render() }
       else if(f.dataset.order){
