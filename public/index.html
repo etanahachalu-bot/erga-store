@@ -44,7 +44,7 @@ const T = {
  see:'ደረሰኝ እይ',confirm:'ክፍያ ደርሷል',reject:'አልደረሰም',deliver:'ተልኳል',approve:'አጽድቅ',suspend:'አግድ',
  warn:'⚠️ ከማረጋገጥዎ በፊት ገንዘቡ በራስዎ ባንክ/ቴሌብር መግባቱን ይመልከቱ። ደረሰኝ ፎቶ ሊጭበረበር ይችላል።',
  review:'በማረጋገጥ ላይ',confirmed:'ተረጋግጧል',delivered:'ተልኳል',rejected:'ውድቅ',approved:'ጸድቋል',wait:'በመጠባበቅ',
- sure:'እርግጠኛ ነዎት?',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
+ sure:'እርግጠኛ ነዎት?',close:'ሱቄን ዝጋና ውጣ',closesure:'ሱቅዎ፣ እቃዎችዎ እና የክፍያ መረጃዎ ይሰረዛሉ። መመለስ አይቻልም። እርግጠኛ ነዎት?',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
  en:{brand:'Erga Store',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
  payto:'Transfer this amount to the merchant:',receipt:'Payment receipt (screenshot)',name:'Full name',phone:'Phone',address:'Address (area, landmark)',order:'Place order',sent:'Order sent!',
  register:'Register your shop',shopname:'Shop name',payinfo:'Payment details (bank/Telebirr, number, account name)',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
@@ -52,7 +52,7 @@ const T = {
  see:'View receipt',confirm:'Money received',reject:'Not received',deliver:'Sent',approve:'Approve',suspend:'Suspend',
  warn:'⚠️ Before confirming, check that the money is in your own bank/Telebirr account. Receipt screenshots can be faked.',
  review:'Checking payment',confirmed:'Confirmed',delivered:'Sent',rejected:'Rejected',approved:'Approved',wait:'Pending',
- sure:'Are you sure?',required:'Fill in all fields',open_in_telegram:'Open this app from Telegram',out_of_stock:'Not enough stock',price_changed:'A price changed. Check your cart again.',bad_image:'Image not accepted (JPG/PNG under 4MB)',error:'Something went wrong, try again'}
+ sure:'Are you sure?',close:'Close my shop and leave',closesure:'Your shop, items and payment details will be deleted. This cannot be undone. Are you sure?',closed:'Your shop is closed.',open_orders:'You have unfinished orders. Complete them first (if your shop is suspended, contact the admin).',required:'Fill in all fields',open_in_telegram:'Open this app from Telegram',out_of_stock:'Not enough stock',price_changed:'A price changed. Check your cart again.',bad_image:'Image not accepted (JPG/PNG under 4MB)',error:'Something went wrong, try again'}
 };
 const tg = window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const store = {get:(k,d)=>{try{return JSON.parse(localStorage[k])??d}catch{return d}},set:(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch{}}};
@@ -126,8 +126,9 @@ const views = {
     me = await api('/api/me'); const s=me.shop;
     const shopForm = `<form class="card" id="shopform">${field('name','shopname',s?.name,'required maxlength="60"')}${field('phone','phone',s?.phone,'required type="tel"')}
       <label>${t('payinfo')}<textarea name="pay_info" rows="3" required maxlength="300">${esc(s?.pay_info)}</textarea></label><button>${t('save')}</button></form>`;
+    const leave = `<p><button class="danger" data-close="1">${t('close')}</button></p>`;
     if(!s) return `<h2>${t('register')}</h2>${shopForm}`;
-    if(s.status!=='approved') return `<p class="card">${t(s.status)}</p><h2>${t('settings')}</h2>${shopForm}`;
+    if(s.status!=='approved') return `<p class="card">${t(s.status)}</p><h2>${t('settings')}</h2>${shopForm}${leave}`;
     const [mine,orders] = await Promise.all([api('/api/my/products'),api('/api/my/orders')]);
     window.mine=mine;
     return `<h2>${t('myo')}</h2><p class="mute">${t('warn')}</p><div class="stack">${orders.map(o=>`<div class="card">
@@ -142,7 +143,7 @@ const views = {
       <label>${t('photo')}<input type="file" name="photo" accept="image/*"></label><button>${t('save')}</button></form>
     <h2>${t('myp')}</h2><div class="grid">${mine.map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b><div class="price">${money(p.price)}</div><div class="mute">${t('stock')}: ${p.stock}</div>
       <div class="row"><button class="ghost" data-edit="${p.id}">${t('edit')}</button><button class="danger" data-del="${p.id}">${t('del')}</button></div></div>`).join('')}</div>
-    <h2>${t('settings')}</h2>${shopForm}`;
+    <h2>${t('settings')}</h2>${shopForm}${leave}`;
   },
   async admin(){
     const shops = await api('/api/admin/shops');
@@ -174,6 +175,7 @@ document.addEventListener('click',e=>{
   else if(d.add){const p=products.find(p=>p.id==d.add); cart[p.id]=Math.min(p.stock,(cart[p.id]||0)+1); saveCart(); nav(); tg?.HapticFeedback?.impactOccurred('light')}
   else if(d.qty){cart[d.qty]=(cart[d.qty]||0)+Number(d.d); if(cart[d.qty]<=0) delete cart[d.qty]; saveCart(); render()}
   else if(d.status) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/my/orders/'+d.id,{status:d.status}); await render() });
+  else if(d.close) act(async()=>{ if(!await ask(t('closesure')))return; await api('/api/shop',null,'DELETE'); say(t('closed')); await render(); scrollTo(0,0) });
   else if(d.shop) act(async()=>{ await api('/api/admin/shops/'+d.shop,{status:d.v}); await render() });
   else if(d.del) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/my/products/'+d.del,null,'DELETE'); await render() });
   else if(d.edit){const p=window.mine.find(p=>p.id==d.edit), f=$('#pform'); for(const k of ['id','name','price','stock','descr']) f.elements[k].value=p[k]??''; $('#ph').textContent=t('edit'); $('#ph').scrollIntoView()}
