@@ -117,6 +117,19 @@ const routes = [
     return myShop(u);
   }],
 
+  // ነጋዴው ሙሉ በሙሉ ሲወጣ፦ የግል መረጃውና እቃዎቹ ይሰረዛሉ፤ የገዢዎች የቀድሞ ትዕዛዝ ታሪክ ይቀራል
+  ['DELETE', /^\/api\/shop$/, u => {
+    const s = myShop(u);
+    if (!s) throw new Fail(404, 'not_found');
+    if (one("SELECT 1 x FROM orders WHERE shop_id=? AND status IN ('review','confirmed')", s.id)) throw new Fail(409, 'open_orders');
+    const photos = all('SELECT photo FROM products WHERE shop_id=? AND photo IS NOT NULL', s.id);
+    run('UPDATE products SET active=0,photo=NULL WHERE shop_id=?', s.id);
+    run("UPDATE shops SET owner=?,phone='',pay_info='',status='closed' WHERE id=?", `closed:${s.id}`, s.id);
+    for (const p of photos) fs.rmSync(path.join(UP, p.photo), { force: true });
+    ADMINS.forEach(a => notify(a, `🚪 ነጋዴ ወጥቷል / Shop closed: ${s.name}`));
+    return { ok: true };
+  }],
+
   ['GET', /^\/api\/my\/products$/, u => all('SELECT * FROM products WHERE shop_id=? AND active=1 ORDER BY id DESC', approvedShop(u).id)],
 
   ['POST', /^\/api\/my\/products$/, (u, b) => {
@@ -191,12 +204,12 @@ const routes = [
 
   ['GET', /^\/api\/admin\/shops$/, u => {
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
-    return all('SELECT * FROM shops ORDER BY id DESC');
+    return all("SELECT * FROM shops WHERE status<>'closed' ORDER BY id DESC");
   }],
   ['POST', /^\/api\/admin\/shops\/(\d+)$/, (u, b, id) => {
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
     if (!['approved', 'suspended'].includes(b.status)) throw new Fail(400, 'invalid');
-    const s = one('SELECT * FROM shops WHERE id=?', Number(id));
+    const s = one("SELECT * FROM shops WHERE id=? AND status<>'closed'", Number(id));
     if (!s) throw new Fail(404, 'not_found');
     run('UPDATE shops SET status=? WHERE id=?', b.status, s.id);
     notify(s.owner, b.status === 'approved' ? '✅ ሱቅዎ ጸድቋል። እቃ መጨመር ይችላሉ።' : '⛔ ሱቅዎ ታግዷል።');
