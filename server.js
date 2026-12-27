@@ -41,6 +41,21 @@ CREATE TABLE IF NOT EXISTS orders(
 const cols = db.prepare('PRAGMA table_info(shops)').all().map(c => c.name);
 for (const c of ['tele_no', 'tele_name', 'bank', 'bank_no', 'bank_name'])
   if (!cols.includes(c)) db.exec(`ALTER TABLE shops ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
+if (!cols.includes('close_req')) db.exec('ALTER TABLE shops ADD COLUMN close_req INTEGER NOT NULL DEFAULT 0');
+if (!db.prepare('PRAGMA table_info(products)').all().some(c => c.name === 'approved'))
+  db.exec('ALTER TABLE products ADD COLUMN approved INTEGER NOT NULL DEFAULT 0');
+for (const c of ['brand', 'cond'])
+  if (!db.prepare('PRAGMA table_info(products)').all().some(x => x.name === c))
+    db.exec(`ALTER TABLE products ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`);
+for (const t of ['shops', 'products'])
+  if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === 'code'))
+    db.exec(`ALTER TABLE ${t} ADD COLUMN code TEXT NOT NULL DEFAULT ''`);
+// ነጋዴው በወረቀት ጽፎ ከእቃው ጋር የሚያነሳው ኮድ፤ ፎቶ በገባ ቁጥር ይቀየራል
+const newCode = () => `ERGA-${crypto.randomInt(1000, 10000)}`;
+db.exec(`CREATE TABLE IF NOT EXISTS users(
+  tg TEXT PRIMARY KEY, role TEXT NOT NULL DEFAULT '', name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '',
+  fin TEXT NOT NULL DEFAULT '', fin_hash TEXT NOT NULL DEFAULT '', card TEXT NOT NULL DEFAULT '', selfie TEXT NOT NULL DEFAULT '',
+  code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'none', consent_at TEXT NOT NULL DEFAULT '')`);
 const one = (q, ...a) => db.prepare(q).get(...a);
 const all = (q, ...a) => db.prepare(q).all(...a);
 const run = (q, ...a) => db.prepare(q).run(...a);
@@ -94,23 +109,115 @@ function saveImage(dataUrl) {
   fs.writeFileSync(path.join(UP, name), b);
   return name;
 }
+const SECRET = process.env.DATA_KEY || (DEV ? 'dev-only-key' : '');
+const KEY = SECRET.length >= 8 ? crypto.createHash('sha256').update(SECRET).digest() : null;
+const PRIV = path.join(DATA, 'private');
+fs.mkdirSync(PRIV, { recursive: true });
+const needKey = () => { if (!KEY) throw new Fail(503, 'not_configured'); };
+function seal(buf) {
+  needKey();
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', KEY, iv);
+  const data = Buffer.concat([c.update(buf), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), data]);
+}
+function unseal(b) {
+  needKey();
+  const d = crypto.createDecipheriv('aes-256-gcm', KEY, b.subarray(0, 12));
+  d.setAuthTag(b.subarray(12, 28));
+  return Buffer.concat([d.update(b.subarray(28)), d.final()]);
+}
+function sealImage(dataUrl) {
+  const m = /^data:image\/jpeg;base64,(.+)$/.exec(dataUrl || '');
+  const b = m && Buffer.from(m[1], 'base64');
+  if (!b || b[0] !== 0xff || b[1] !== 0xd8 || b.length > 2.5e6) throw new Fail(400, 'bad_image');
+  const name = crypto.randomUUID();
+  fs.writeFileSync(path.join(PRIV, name), seal(b));
+  return name;
+}
+const dropImages = x => [x.card, x.selfie].filter(Boolean).forEach(n => fs.rmSync(path.join(PRIV, n), { force: true }));
+function userRow(u) {
+  let x = one('SELECT * FROM users WHERE tg=?', u.id);
+  if (!x) { run('INSERT INTO users(tg,code) VALUES(?,?)', u.id, newCode()); x = one('SELECT * FROM users WHERE tg=?', u.id); }
+  return x;
+}
+const verified = (u, role) => isAdmin(u) || !!one("SELECT 1 x FROM users WHERE tg=? AND role=? AND status='approved'", u.id, role);
+const needVerified = (u, role) => { if (!verified(u, role)) throw new Fail(403, 'verify_first'); };
+// የሱቁ ባለቤት የተረጋገጠ ሻጭ (ወይም አስተዳዳሪ) መሆን አለበት
+const OK_OWNER = `(s.owner IN (SELECT tg FROM users WHERE status='approved' AND role='seller')
+  OR s.owner IN (${ADMINS.map(a => `'${a.replace(/\D/g, '')}'`).join(',') || "''"}))`;
 const myShop = u => one('SELECT * FROM shops WHERE owner=?', u.id);
 const approvedShop = u => {
+  needVerified(u, 'seller');
   const s = myShop(u);
   if (!s || s.status !== 'approved') throw new Fail(403, 'forbidden');
   return s;
 };
 const isAdmin = u => ADMINS.includes(u.id);
 
-const routes = [
-  ['GET', /^\/api\/me$/, u => ({ admin: isAdmin(u), shop: myShop(u) || null, name: u.first_name })],
+// የግል መረጃውና እቃዎቹ ይሰረዛሉ፤ የገዢዎች የቀድሞ ትዕዛዝ ታሪክ ይቀራል
+function closeShop(s) {
+  if (one("SELECT 1 x FROM orders WHERE shop_id=? AND status IN ('review','confirmed')", s.id)) throw new Fail(409, 'open_orders');
+  const photos = all('SELECT photo FROM products WHERE shop_id=? AND photo IS NOT NULL', s.id);
+  run('UPDATE products SET active=0,photo=NULL WHERE shop_id=?', s.id);
+  run("UPDATE shops SET owner=?,phone='',pay_info='',tele_no='',tele_name='',bank='',bank_no='',bank_name='',status='closed',close_req=0 WHERE id=?", `closed:${s.id}`, s.id);
+  for (const p of photos) fs.rmSync(path.join(UP, p.photo), { force: true });
+}
 
-  ['GET', /^\/api\/products$/, () => all(`SELECT p.id,p.name,p.descr,p.price,p.stock,p.photo,
+function withCode(s) {
+  if (!s) return null;
+  if (!s.code) run('UPDATE shops SET code=? WHERE id=?', s.code = newCode(), s.id);
+  return s;
+}
+
+const routes = [
+  ['GET', /^\/api\/me$/, u => ({ admin: isAdmin(u), shop: withCode(myShop(u)), name: u.first_name,
+    user: (({ role, status, code, name, phone }) => ({ role, status, code, name, phone }))(userRow(u)) })],
+
+  ['POST', /^\/api\/register$/, (u, b) => {
+    needKey();
+    const x = userRow(u);
+    if (!['none', 'rejected'].includes(x.status)) throw new Fail(409, 'invalid');
+    if (!['buyer', 'seller'].includes(b.role) || !b.consent) throw new Fail(400, 'invalid');
+    const name = str(b.name, 60), phone = str(b.phone, 20), fin = String(b.fin ?? '').replace(/[\s-]/g, '');
+    if (!/^(\d{12}|\d{16})$/.test(fin)) throw new Fail(400, 'bad_fin');
+    const hash = crypto.createHmac('sha256', KEY).update(fin).digest('hex');
+    if (one("SELECT 1 x FROM users WHERE fin_hash=? AND tg<>?", hash, u.id)) throw new Fail(409, 'fin_used');
+    if (!b.card || !b.selfie) throw new Fail(400, 'need_photo');
+    const card = sealImage(b.card), selfie = sealImage(b.selfie);
+    run("UPDATE users SET role=?,name=?,phone=?,fin=?,fin_hash=?,card=?,selfie=?,status='pending',consent_at=CURRENT_TIMESTAMP WHERE tg=?",
+      b.role, name, phone, seal(Buffer.from(fin)).toString('base64'), hash, card, selfie, u.id);
+    ADMINS.forEach(a => notify(a, `🪪 አዲስ ምዝገባ ማጽደቂያ ይጠብቃል (${b.role}): ${name}`));
+    return { ok: true };
+  }],
+
+  ['GET', /^\/api\/admin\/users$/, u => {
+    if (!isAdmin(u)) throw new Fail(403, 'forbidden');
+    return all("SELECT * FROM users WHERE status<>'none' ORDER BY status<>'pending', name")
+      .map(x => ({ tg: x.tg, role: x.role, name: x.name, phone: x.phone, code: x.code, status: x.status,
+        fin: x.fin ? unseal(Buffer.from(x.fin, 'base64')).toString() : '' }));
+  }],
+  ['POST', /^\/api\/admin\/users\/(\d+)$/, (u, b, id) => {
+    if (!isAdmin(u)) throw new Fail(403, 'forbidden');
+    const x = one('SELECT * FROM users WHERE tg=?', id);
+    if (!x) throw new Fail(404, 'not_found');
+    if (b.status === 'approved' && x.status !== 'rejected') run("UPDATE users SET status='approved' WHERE tg=?", id);
+    else if (b.status === 'blocked') run("UPDATE users SET status='blocked' WHERE tg=?", id); // ማስረጃው ይቀመጣል
+    else if (b.status === 'rejected' && x.status === 'pending') {
+      dropImages(x);
+      run("UPDATE users SET status='rejected',fin='',fin_hash='',card='',selfie='',code=? WHERE tg=?", newCode(), id);
+    } else if (b.status === 'deleted') { dropImages(x); run('DELETE FROM users WHERE tg=?', id); return { ok: true }; }
+    else throw new Fail(400, 'invalid');
+    notify(id, { approved: '✅ ምዝገባዎ ጸድቋል።', blocked: '⛔ መለያዎ ታግዷል።', rejected: '❌ ምዝገባዎ አልጸደቀም። እንደገና ይመዝገቡ።' }[b.status]);
+    return { ok: true };
+  }],
+
+  ['GET', /^\/api\/products$/, () => all(`SELECT p.id,p.name,p.brand,p.cond,p.descr,p.price,p.stock,p.photo,
       s.id shop_id,s.name shop,s.pay_info,s.phone shop_phone
     FROM products p JOIN shops s ON s.id=p.shop_id
-    WHERE p.active=1 AND s.status='approved' ORDER BY p.id DESC`)],
+    WHERE p.active=1 AND p.approved=1 AND s.status='approved' AND ${OK_OWNER} ORDER BY p.id DESC`)],
 
   ['POST', /^\/api\/shop$/, (u, b) => {
+    needVerified(u, 'seller');
     const name = str(b.name, 60), phone = str(b.phone, 20);
     if (!b.use_tele && !b.use_bank) throw new Fail(400, 'pick_payment');
     const tele = b.use_tele ? [str(b.tele_no, 20), str(b.tele_name, 60)] : ['', ''];
@@ -129,17 +236,16 @@ const routes = [
     return myShop(u);
   }],
 
-  // ነጋዴው ሙሉ በሙሉ ሲወጣ፦ የግል መረጃውና እቃዎቹ ይሰረዛሉ፤ የገዢዎች የቀድሞ ትዕዛዝ ታሪክ ይቀራል
+  // ያልጸደቀ ሱቅ ወዲያው ይወጣል፤ የጸደቀ (ወይም የታገደ) ሱቅ አስተዳዳሪ ሲፈቅድ ብቻ
   ['DELETE', /^\/api\/shop$/, u => {
     const s = myShop(u);
     if (!s) throw new Fail(404, 'not_found');
-    if (one("SELECT 1 x FROM orders WHERE shop_id=? AND status IN ('review','confirmed')", s.id)) throw new Fail(409, 'open_orders');
-    const photos = all('SELECT photo FROM products WHERE shop_id=? AND photo IS NOT NULL', s.id);
-    run('UPDATE products SET active=0,photo=NULL WHERE shop_id=?', s.id);
-    run("UPDATE shops SET owner=?,phone='',pay_info='',tele_no='',tele_name='',bank='',bank_no='',bank_name='',status='closed' WHERE id=?", `closed:${s.id}`, s.id);
-    for (const p of photos) fs.rmSync(path.join(UP, p.photo), { force: true });
-    ADMINS.forEach(a => notify(a, `🚪 ነጋዴ ወጥቷል / Shop closed: ${s.name}`));
-    return { ok: true };
+    if (s.status === 'pending') { closeShop(s); return { closed: true }; }
+    if (!s.close_req) {
+      run('UPDATE shops SET close_req=1 WHERE id=?', s.id);
+      ADMINS.forEach(a => notify(a, `🚪 ሱቅ መዝጋት ጥያቄ / Close request: ${s.name} (${s.phone})`));
+    }
+    return { closed: false };
   }],
 
   ['GET', /^\/api\/my\/products$/, u => all('SELECT * FROM products WHERE shop_id=? AND active=1 ORDER BY id DESC', approvedShop(u).id)],
@@ -148,14 +254,25 @@ const routes = [
     const s = approvedShop(u);
     const name = str(b.name, 80), descr = str(b.descr, 500, false);
     const price = int(b.price, 1, 1e8), stock = int(b.stock, 0, 1e6);
+    const brand = str(b.brand, 40, false), cond = str(b.cond, 4);
+    if (!['new', 'used'].includes(cond)) throw new Fail(400, 'invalid');
     if (b.id) {
       const old = one('SELECT * FROM products WHERE id=? AND shop_id=?', int(b.id, 1, 1e12), s.id);
       if (!old) throw new Fail(404, 'not_found');
       const photo = b.photo ? saveImage(b.photo) : old.photo;
-      run('UPDATE products SET name=?,descr=?,price=?,stock=?,photo=? WHERE id=?', name, descr, price, stock, photo, old.id);
+      const keep = !b.photo && name === old.name && descr === old.descr && brand === old.brand && cond === old.cond ? old.approved : 0;
+      run('UPDATE products SET name=?,descr=?,price=?,stock=?,photo=?,approved=?,brand=?,cond=? WHERE id=?', name, descr, price, stock, photo, keep, brand, cond, old.id);
+      if (!keep && old.approved) ADMINS.forEach(a => notify(a, `📷 እቃ ማጽደቂያ ይጠብቃል: ${name} (${s.name})`));
     } else {
-      run('INSERT INTO products(shop_id,name,descr,price,stock,photo) VALUES(?,?,?,?,?,?)',
-        s.id, name, descr, price, stock, b.photo ? saveImage(b.photo) : null);
+      if (!b.photo) throw new Fail(400, 'need_photo');
+      run('INSERT INTO products(shop_id,name,descr,price,stock,photo,brand,cond) VALUES(?,?,?,?,?,?,?,?)',
+        s.id, name, descr, price, stock, saveImage(b.photo), brand, cond);
+      ADMINS.forEach(a => notify(a, `📷 እቃ ማጽደቂያ ይጠብቃል: ${name} (${s.name})`));
+    }
+    if (b.photo) { // ይህ ፎቶ የተነሳበትን ኮድ መመዝገብና አዲስ ኮድ መስጠት
+      const id = b.id ? Number(b.id) : one('SELECT MAX(id) id FROM products WHERE shop_id=?', s.id).id;
+      run('UPDATE products SET code=? WHERE id=?', withCode(s).code, id);
+      run('UPDATE shops SET code=? WHERE id=?', newCode(), s.id);
     }
     return { ok: true };
   }],
@@ -167,16 +284,18 @@ const routes = [
 
   // አንድ ትዕዛዝ = አንድ ሱቅ፣ ምክንያቱም ክፍያው በቀጥታ ለነጋዴው ነው
   ['POST', /^\/api\/orders$/, (u, b) => {
-    const shop = one("SELECT * FROM shops WHERE id=? AND status='approved'", int(b.shop_id, 1, 1e12));
+    needVerified(u, 'buyer');
+    const shop = one(`SELECT * FROM shops s WHERE id=? AND status='approved' AND ${OK_OWNER}`, int(b.shop_id, 1, 1e12));
     if (!shop) throw new Fail(404, 'not_found');
-    const name = str(b.name, 60), phone = str(b.phone, 20), address = str(b.address, 200);
+    const me = isAdmin(u) ? b : userRow(u);
+    const name = str(me.name, 60), phone = str(me.phone, 20), address = str(b.address, 200);
     if (!Array.isArray(b.items) || !b.items.length || b.items.length > 30) throw new Fail(400, 'invalid');
     let total = 0, id, receipt;
     db.exec('BEGIN IMMEDIATE');
     try {
       const items = b.items.map(i => {
         const qty = int(i.qty, 1, 1000);
-        const p = one('SELECT * FROM products WHERE id=? AND shop_id=? AND active=1', int(i.id, 1, 1e12), shop.id);
+        const p = one('SELECT * FROM products WHERE id=? AND shop_id=? AND active=1 AND approved=1', int(i.id, 1, 1e12), shop.id);
         if (!p) throw new Fail(404, 'not_found');
         const changed = run('UPDATE products SET stock=stock-? WHERE id=? AND stock>=?', qty, p.id, qty).changes;
         if (!changed) throw new Fail(409, 'out_of_stock');
@@ -214,15 +333,39 @@ const routes = [
     return { ok: true };
   }],
 
+  ['GET', /^\/api\/admin\/products$/, u => {
+    if (!isAdmin(u)) throw new Fail(403, 'forbidden');
+    return all(`SELECT p.*,s.name shop FROM products p JOIN shops s ON s.id=p.shop_id
+      WHERE p.active=1 AND p.approved=0 AND s.status<>'closed' ORDER BY p.id`);
+  }],
+  ['POST', /^\/api\/admin\/products\/(\d+)$/, (u, b, id) => {
+    if (!isAdmin(u)) throw new Fail(403, 'forbidden');
+    const p = one('SELECT p.*,s.owner FROM products p JOIN shops s ON s.id=p.shop_id WHERE p.id=? AND p.active=1', Number(id));
+    if (!p) throw new Fail(404, 'not_found');
+    // አስተዳዳሪው ያየው ፎቶና ጽሑፍ ከተቀየረ አይጸድቅም
+    if (b.photo !== p.photo || b.name !== p.name || b.descr !== p.descr || b.brand !== p.brand || b.cond !== p.cond) throw new Fail(409, 'changed');
+    if (b.ok) run('UPDATE products SET approved=1 WHERE id=?', p.id);
+    else run('UPDATE products SET active=0 WHERE id=?', p.id);
+    notify(p.owner, b.ok ? `✅ እቃዎ ጸድቋል: ${p.name}` : `❌ እቃዎ አልጸደቀም: ${p.name}። የእቃውን ትክክለኛ ፎቶ አንስተው እንደገና ይጨምሩ።`);
+    return { ok: true };
+  }],
+
   ['GET', /^\/api\/admin\/shops$/, u => {
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
     return all("SELECT * FROM shops WHERE status<>'closed' ORDER BY id DESC");
   }],
   ['POST', /^\/api\/admin\/shops\/(\d+)$/, (u, b, id) => {
     if (!isAdmin(u)) throw new Fail(403, 'forbidden');
-    if (!['approved', 'suspended'].includes(b.status)) throw new Fail(400, 'invalid');
+    if (!['approved', 'suspended', 'closed', 'keep'].includes(b.status)) throw new Fail(400, 'invalid');
     const s = one("SELECT * FROM shops WHERE id=? AND status<>'closed'", Number(id));
     if (!s) throw new Fail(404, 'not_found');
+    if (b.status === 'closed' || b.status === 'keep') {
+      if (!s.close_req) throw new Fail(409, 'invalid');
+      if (b.status === 'closed') closeShop(s);
+      else run('UPDATE shops SET close_req=0 WHERE id=?', s.id);
+      notify(s.owner, b.status === 'closed' ? '🚪 ሱቅዎ ተዘግቷል።' : '❗ ሱቅ የመዝጋት ጥያቄዎ አልተፈቀደም።');
+      return { ok: true };
+    }
     run('UPDATE shops SET status=? WHERE id=?', b.status, s.id);
     notify(s.owner, b.status === 'approved' ? '✅ ሱቅዎ ጸድቋል። እቃ መጨመር ይችላሉ።' : '⛔ ሱቅዎ ታግዷል።');
     return { ok: true };
@@ -263,6 +406,14 @@ const server = http.createServer(async (req, res) => {
       const o = one('SELECT o.*,s.owner FROM orders o JOIN shops s ON s.id=o.shop_id WHERE o.id=?', Number(m[1]));
       if (!o || (o.buyer !== u.id && o.owner !== u.id && !isAdmin(u))) throw new Fail(404, 'not_found');
       return send(res, 200, fs.readFileSync(path.join(UP, o.receipt)), TYPES[o.receipt.split('.').pop()]);
+    }
+
+    m = pathname.match(/^\/api\/admin\/users\/(\d+)\/(card|selfie)$/);
+    if (m) {
+      if (!isAdmin(auth(req))) throw new Fail(403, 'forbidden');
+      const x = one('SELECT * FROM users WHERE tg=?', m[1]);
+      if (!x?.[m[2]]) throw new Fail(404, 'not_found');
+      return send(res, 200, unseal(fs.readFileSync(path.join(PRIV, x[m[2]]))), 'image/jpeg');
     }
 
     for (const [method, re, fn] of routes) {
