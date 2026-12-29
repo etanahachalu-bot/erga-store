@@ -33,7 +33,12 @@ nav b{display:block;font-size:20px}
 fieldset{border:0;padding:0;min-width:0}
 video{width:100%;border-radius:12px;background:#000}[hidden]{display:none!important}
 .gallery{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory}.gallery .pic{flex:0 0 100%;scroll-snap-align:start}
-.thumbs{display:flex;flex-wrap:wrap;gap:6px}.thumbs button{padding:0;width:64px;height:64px;background:center/cover;font-size:18px;text-shadow:0 0 4px #000}
+.thumbs{display:flex;flex-wrap:wrap;gap:6px}.grid .card>button{margin:4px 4px 0 0}
+.thumbs button{padding:0;width:64px;height:64px;background:center/cover;font-size:18px;text-shadow:0 0 4px #000}
+.msg{background:var(--card);border-radius:14px;padding:8px 12px;margin:6px 0;max-width:80%;width:fit-content;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.mine{margin-left:auto;background:var(--brand);color:#fff}
+#chatform input{margin:0}.stars{color:#c98a06}select{width:100%;font:inherit;background:var(--card);color:var(--ink);border-radius:12px;padding:10px;border:1px solid #8884}
+summary{cursor:pointer;color:var(--brand);font-weight:600;padding:8px 0}
 img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 </style>
 </head>
@@ -43,7 +48,7 @@ img.receipt{max-width:100%;border-radius:12px;margin-top:8px}
 <nav id="nav"></nav>
 <script>
 const T = {
- am:{brand:'ኤርጋ ስቶር',account:'ምዝገባ',at_risk:'⚠️ ዳታው Volume ላይ አይደለም! በሚቀጥለው ዝማኔ ሁሉም ይጠፋል። Railway ላይ Volume (/data) ይጨምሩ።',done:'ጨረስኩ',angles:'እስከ 5 ፎቶ ከተለያየ አንግል ያንሱ። በሁሉም ፎቶ ላይ የኮዱ ወረቀት ይታይ።',swipe:'ወደ ጎን ያንሸራትቱ',reading:'ቁጥሩን እያነበብኩ ነው…',num_match:'✅ ካርዱ ላይ ያለው ቁጥር ካስገቡት ጋር ይመሳሰላል',num_mismatch:'❌ ካርዱ ላይ ያለው ቁጥር ካስገቡት ጋር አልተመሳሰለም ወይም አይነበብም። ቁጥሩን ያረጋግጡ፤ ካርዱን አቅርበው በበቂ ብርሃን እንደገና ያንሱ።',num_yes:'✅ ቁጥሩ በራስ-ሰር ተመሳክሯል',num_no:'⚠️ ቁጥሩ በራስ-ሰር አልተመሳከረም። ካርዱ ላይ በጥንቃቄ ያመሳክሩ።',regh:'በፋይዳ ይመዝገቡ',iam:'ምን ሆነው ነው የሚገቡት?',buyer:'ገዢ (Buyer)',seller:'ሻጭ (Sell)',fin:'የፋይዳ ቁጥር (FAN 16 ወይም FIN 12 አሃዝ)',card:'ይህን ኮድ በወረቀት ጽፈው ከፋይዳ ካርድዎ አጠገብ አድርገው አብረው ያንሱ፦',selfie:'ፊትዎን ያንሱ',consent:'የፋይዳ መረጃዬና ፎቶዎቼ ማንነቴን ለማረጋገጥ እና ማጭበርበር ሲፈጠር ለመከታተል እንዲቀመጡ እስማማለሁ።',send:'ለማጽደቅ ላክ',upending:'ምዝገባዎ ማጽደቂያ እየጠበቀ ነው።',urejected:'ምዝገባዎ አልጸደቀም። እንደገና ይላኩ።',ublocked:'መለያዎ ታግዷል።',verify_first:'መጀመሪያ ተመዝግበው ማጽደቅ ያስፈልጋል።',bad_fin:'የፋይዳ ቁጥሩ 12 ወይም 16 አሃዝ መሆን አለበት',fin_used:'ይህ የፋይዳ ቁጥር ተመዝግቧል',not_configured:'ምዝገባ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',users:'የተጠቃሚ ምዝገባዎች',viewid:'ካርድና ፊት እይ',compare:'ፊቱ ከካርዱ ጋር መመሳሰሉን፣ ስምና ቁጥሩ መግጠሙን፣ እና ይህ ኮድ በካርዱ ፎቶ ላይ መኖሩን ያረጋግጡ፦',block:'አግድ መለያ',erase:'መረጃ ሰርዝ',blocked:'ታግዷል',snapid:'📷 ካሜራ ክፈት',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
+ am:{brand:'ኤርጋ ስቶር',account:'ምዝገባ',chats:'ቻት',ask:'💬 ጠይቅ',write:'መልእክት ይጻፉ…',sendmsg:'ላክ',back:'← ተመለስ',chathint:'ስለ እቃው ወይም ስለ ዋጋው ይጠይቁ። ክፍያ ከአፑ ውጭ እንዳይልኩ።',rate:'⭐ ደረጃ ስጥ',stars:'ኮከብ',comment:'አስተያየት',media:'ፎቶ (እስከ 3) እና ቪዲዮ (1፣ ከ25MB በታች)',publish:'አጋራ',thanks:'እናመሰግናለን!',revs:'አስተያየቶች',reviewed:'✅ ደረጃ ሰጥተዋል',remove:'አጥፋ',slow_down:'ትንሽ ቆይተው ይሞክሩ',bad_media:'ፎቶ (JPG) ወይም ቪዲዮ (MP4) ብቻ',too_large:'ፋይሉ ከ25MB በላይ ነው',toomany:'እስከ 3 ፎቶ እና 1 ቪዲዮ ብቻ',uploading:'በመላክ ላይ…',cardf:'የመታወቂያዎን ፊት ለፊት ያንሱ',cardb:'የመታወቂያዎን ጀርባ ያንሱ',at_risk:'⚠️ ዳታው Volume ላይ አይደለም! በሚቀጥለው ዝማኔ ሁሉም ይጠፋል። Railway ላይ Volume (/data) ይጨምሩ።',done:'ጨረስኩ',angles:'እስከ 5 ፎቶ ከተለያየ አንግል ያንሱ። በሁሉም ፎቶ ላይ የኮዱ ወረቀት ይታይ።',swipe:'ወደ ጎን ያንሸራትቱ',reading:'ቁጥሩን እያነበብኩ ነው…',num_match:'✅ ካርዱ ላይ ያለው ቁጥር ካስገቡት ጋር ይመሳሰላል',num_mismatch:'⚠️ ቁጥሩ በራስ-ሰር አልተመሳከረም። ቁጥሩን ያረጋግጡ፤ አስተዳዳሪው ያመሳክራል።',num_yes:'✅ ቁጥሩ በራስ-ሰር ተመሳክሯል',num_no:'⚠️ ቁጥሩ በራስ-ሰር አልተመሳከረም። ካርዱ ላይ በጥንቃቄ ያመሳክሩ።',regh:'ይመዝገቡ',iam:'ምን ሆነው ነው የሚገቡት?',buyer:'ገዢ (Buyer)',seller:'ሻጭ (Sell)',fin:'የፋይዳ ቁጥር (FAN 16 ወይም FIN 12 አሃዝ)',card:'ይህን ኮድ በወረቀት ጽፈው ከፋይዳ ካርድዎ አጠገብ አድርገው አብረው ያንሱ፦',selfie:'ፊትዎን ያንሱ',consent:'የፋይዳ ቁጥሬና የመታወቂያዬ ፎቶዎች ማንነቴን ለማረጋገጥ እና ማጭበርበር ሲፈጠር ለመከታተል እንዲቀመጡ እስማማለሁ።',send:'ይመዝገቡ',upending:'ምዝገባዎ ማጽደቂያ እየጠበቀ ነው።',urejected:'ምዝገባዎ አልጸደቀም። እንደገና ይላኩ።',ublocked:'መለያዎ ታግዷል።',verify_first:'መጀመሪያ ተመዝግበው ማጽደቅ ያስፈልጋል።',bad_fin:'የፋይዳ ቁጥሩ 12 ወይም 16 አሃዝ መሆን አለበት',fin_used:'ይህ የፋይዳ ቁጥር ተመዝግቧል',not_configured:'ምዝገባ ገና አልተዘጋጀም። አስተዳዳሪውን ያነጋግሩ።',users:'የተጠቃሚ ምዝገባዎች',viewid:'መታወቂያ እይ',compare:'የፋይዳ ቁጥሩና ስሙ ከመታወቂያው ጋር መመሳሰሉን ያረጋግጡ።',block:'አግድ መለያ',erase:'መረጃ ሰርዝ',blocked:'ታግዷል',snapid:'📷 ካሜራ ክፈት',shop:'ሱቆች',cart:'ቅርጫት',orders:'ትዕዛዞቼ',sell:'ሽጥ',admin:'አስተዳዳሪ',search:'እቃ ወይም ሱቅ ፈልግ…',add:'ወደ ቅርጫት',out:'አልቋል',empty:'ምንም የለም',birr:'ብር',total:'ድምር',
  payto:'ይህን መጠን ወደ ነጋዴው ያስተላልፉ፦',receipt:'የክፍያ ደረሰኝ ፎቶ (screenshot)',name:'ሙሉ ስም',phone:'ስልክ',address:'አድራሻ (ሰፈር፣ ምልክት)',order:'ትዕዛዝ ላክ',sent:'ትዕዛዙ ተልኳል!',
  register:'ሱቅዎን ያስመዝግቡ',shopname:'የሱቅ ስም',payinfo:'ክፍያ የሚቀበሉበት (አንዱን ወይም ሁለቱንም ይምረጡ)',usetele:'ቴሌብር',usebank:'የባንክ አካውንት',teleno:'የቴሌብር ቁጥር',holder:'የባለቤት ስም',bankn:'የባንክ ስም',bankno:'የአካውንት ቁጥር',pick_payment:'ቢያንስ አንድ የክፍያ አይነት ይምረጡ',save:'አስቀምጥ',pending:'ሱቅዎ ማጽደቂያ እየጠበቀ ነው።',suspended:'ሱቅዎ ታግዷል።',
  newp:'አዲስ እቃ',edit:'አስተካክል',del:'ሰርዝ',pname:'የእቃ ስም',descr:'መግለጫ',price:'ዋጋ (ብር)',stock:'ብዛት (ስንት ፍሬ አለዎት?)',writecode:'ይህን ኮድ በወረቀት ላይ በትልቁ ጽፈው ከእቃው አጠገብ አድርገው አብረው ያንሱ፦',checkcode:'ፎቶው ላይ ይህ ኮድ በወረቀት መኖሩን ያረጋግጡ፦',brandname:'የብራንድ ስም (ካለው)',cond:'የእቃው ሁኔታ',cnew:'አዲስ',cused:'ያገለገለ',photo:'ፎቶ',myp:'እቃዎቼ',myo:'የመጡ ትዕዛዞች',settings:'የሱቅ መረጃ',
@@ -51,7 +56,7 @@ const T = {
  warn:'⚠️ ከማረጋገጥዎ በፊት ገንዘቡ በራስዎ ባንክ/ቴሌብር መግባቱን ይመልከቱ። ደረሰኝ ፎቶ ሊጭበረበር ይችላል።',
  review:'በማረጋገጥ ላይ',confirmed:'ተረጋግጧል',delivered:'ተልኳል',rejected:'ውድቅ',approved:'ጸድቋል',wait:'በመጠባበቅ',
  sure:'እርግጠኛ ነዎት?',close:'ሱቅ ለመዝጋት ጠይቅ',closesure:'ሱቅዎን መዝጋት ይፈልጋሉ? ከተዘጋ እቃዎችዎና የክፍያ መረጃዎ ይሰረዛሉ።',closewait:'የመዝጋት ጥያቄዎ ፈቃድ እየጠበቀ ነው።',asked:'ጥያቄዎ ተልኳል።',wantsclose:'መውጣት ይፈልጋል',allowclose:'መዝጋት ፍቀድ',keep:'አትፍቀድ',newitems:'ማጽደቂያ የሚጠብቁ እቃዎች',shops:'ሱቆች',take:'📷 የእቃውን ፎቶ አንሳ',snap:'አንሳ',retake:'እንደገና አንሳ',cancel:'ተው',own:'እጅዎ ላይ ያለውን እቃ ራሱን ያንሱ። ከጋለሪ መጫን አይቻልም።',need_photo:'የእቃውን ፎቶ ያንሱ',no_camera:'ካሜራ መክፈት አልተቻለም። በስልክዎ ቴሌግራም ይክፈቱና የካሜራ ፈቃድ ይስጡ።',changed:'እቃው ተቀይሯል፣ እንደገና ይመልከቱ',closed:'ሱቅዎ ተዘግቷል።',open_orders:'ያላለቀ ትዕዛዝ አለ። መጀመሪያ ያጠናቅቁ (ሱቅዎ ከታገደ አስተዳዳሪውን ያነጋግሩ)።',required:'ሁሉንም ቦታዎች ይሙሉ',open_in_telegram:'አፑን ከቴሌግራም ይክፈቱ',out_of_stock:'በቂ ክምችት የለም',price_changed:'ዋጋ ተቀይሯል። ቅርጫቱን ደግመው ይመልከቱ።',bad_image:'ፎቶው አልተቀበለም (JPG/PNG፣ ከ4MB በታች)',error:'ችግር ተፈጥሯል፣ ደግመው ይሞክሩ'},
- en:{brand:'Erga Store',account:'Register',at_risk:'⚠️ Data is NOT on a Volume! Everything will be lost on the next update. Add a Railway Volume (/data).',done:'Done',angles:'Take up to 5 photos from different angles. Keep the code paper visible in all of them.',swipe:'Swipe sideways',reading:'Reading the number…',num_match:'✅ The number on the card matches what you entered',num_mismatch:'❌ The number on the card does not match or cannot be read. Check the number, then retake the photo closer and in good light.',num_yes:'✅ Number matched automatically',num_no:'⚠️ Number NOT matched automatically. Compare it with the card carefully.',regh:'Register with Fayda',iam:'How are you joining?',buyer:'Buyer',seller:'Seller',fin:'Fayda number (16-digit FAN or 12-digit FIN)',card:'Write this code on paper, put it next to your Fayda card and photograph both:',selfie:'Photograph your face',consent:'I agree that my Fayda details and photos are stored to verify my identity and to follow up fraud.',send:'Send for approval',upending:'Your registration is waiting for approval.',urejected:'Your registration was not approved. Send it again.',ublocked:'Your account is blocked.',verify_first:'You need to register and be approved first.',bad_fin:'The Fayda number must be 12 or 16 digits',fin_used:'This Fayda number is already registered',not_configured:'Registration is not set up yet. Contact the admin.',users:'User registrations',viewid:'View card and face',compare:'Check that the face matches the card, the name and number match, and the card photo shows this code:',block:'Block account',erase:'Delete data',blocked:'Blocked',snapid:'📷 Open camera',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
+ en:{brand:'Erga Store',account:'Register',chats:'Chat',ask:'💬 Ask',write:'Write a message…',sendmsg:'Send',back:'← Back',chathint:'Ask about the item or its price. Do not send payment outside the app.',rate:'⭐ Rate',stars:'Stars',comment:'Comment',media:'Photos (up to 3) and a video (1, under 25MB)',publish:'Post',thanks:'Thank you!',revs:'Reviews',reviewed:'✅ You rated this',remove:'Remove',slow_down:'Wait a moment and try again',bad_media:'Only photos (JPG) or video (MP4)',too_large:'The file is over 25MB',toomany:'Up to 3 photos and 1 video',uploading:'Uploading…',cardf:'Photograph the front of your ID',cardb:'Photograph the back of your ID',at_risk:'⚠️ Data is NOT on a Volume! Everything will be lost on the next update. Add a Railway Volume (/data).',done:'Done',angles:'Take up to 5 photos from different angles. Keep the code paper visible in all of them.',swipe:'Swipe sideways',reading:'Reading the number…',num_match:'✅ The number on the card matches what you entered',num_mismatch:'⚠️ The number was not matched automatically. Check it; the admin will compare.',num_yes:'✅ Number matched automatically',num_no:'⚠️ Number NOT matched automatically. Compare it with the card carefully.',regh:'Register',iam:'How are you joining?',buyer:'Buyer',seller:'Seller',fin:'Fayda number (16-digit FAN or 12-digit FIN)',card:'Write this code on paper, put it next to your Fayda card and photograph both:',selfie:'Photograph your face',consent:'I agree that my Fayda number and ID photos are stored to verify my identity and to follow up fraud.',send:'Register',upending:'Your registration is waiting for approval.',urejected:'Your registration was not approved. Send it again.',ublocked:'Your account is blocked.',verify_first:'You need to register and be approved first.',bad_fin:'The Fayda number must be 12 or 16 digits',fin_used:'This Fayda number is already registered',not_configured:'Registration is not set up yet. Contact the admin.',users:'User registrations',viewid:'View ID',compare:'Check that the Fayda number and name match the ID.',block:'Block account',erase:'Delete data',blocked:'Blocked',snapid:'📷 Open camera',shop:'Shop',cart:'Cart',orders:'My orders',sell:'Sell',admin:'Admin',search:'Search items or shops…',add:'Add to cart',out:'Sold out',empty:'Nothing here yet',birr:'ETB',total:'Total',
  payto:'Transfer this amount to the merchant:',receipt:'Payment receipt (screenshot)',name:'Full name',phone:'Phone',address:'Address (area, landmark)',order:'Place order',sent:'Order sent!',
  register:'Register your shop',shopname:'Shop name',payinfo:'How you get paid (choose one or both)',usetele:'Telebirr',usebank:'Bank account',teleno:'Telebirr number',holder:'Account holder name',bankn:'Bank name',bankno:'Account number',pick_payment:'Choose at least one payment method',save:'Save',pending:'Your shop is waiting for approval.',suspended:'Your shop is suspended.',
  newp:'New item',edit:'Edit',del:'Delete',pname:'Item name',descr:'Description',price:'Price (ETB)',stock:'Quantity (how many do you have?)',writecode:'Write this code large on paper, put it next to the item and photograph both:',checkcode:'Check that the paper in the photo shows this code:',brandname:'Brand name (if any)',cond:'Condition',cnew:'New',cused:'Used',photo:'Photo',myp:'My items',myo:'Incoming orders',settings:'Shop details',
@@ -84,7 +89,7 @@ async function shrink(file){
     c.getContext('2d').drawImage(bm,0,0,c.width,c.height); return c.toDataURL('image/jpeg',.82);
   }catch{ throw new Error('bad_image'); }
 }
-const form = f => Object.fromEntries(new FormData(f));
+const form = f => { const d=Object.fromEntries(new FormData(f)); delete d.files; return d };
 const field = (n,l,v='',extra='') => `<label>${t(l)}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
 const method = (key,label,on,inner) => `<label class="check"><input type="checkbox" name="use_${key}" data-method="${key}" ${on?'checked':''}>${t(label)}</label>
   <fieldset id="m-${key}" ${on?'':'hidden disabled'}>${inner}</fieldset>`;
@@ -103,16 +108,42 @@ function cartLines(){
   return Object.entries(cart).map(([id,qty])=>({p:products.find(p=>p.id==id),qty})).filter(l=>l.p);
 }
 function nav(){
-  const tabs = me.admin ? [['shop','🏬'],['cart','🛒'],['orders','📋'],['sell','🏷'],['admin','🛡']]
-    : can('seller') ? [['shop','🏬'],['sell','🏷']]
-    : can('buyer') ? [['shop','🏬'],['cart','🛒'],['orders','📋']]
+  const tabs = me.admin ? [['shop','🏬'],['cart','🛒'],['orders','📋'],['chats','💬'],['sell','🏷'],['admin','🛡']]
+    : can('seller') ? [['shop','🏬'],['chats','💬'],['sell','🏷']]
+    : can('buyer') ? [['shop','🏬'],['cart','🛒'],['orders','📋'],['chats','💬']]
     : [['shop','🏬'],['cart','🛒'],['account','🪪']];
   const n = cartLines().reduce((a,l)=>a+l.qty,0);
   $('#nav').innerHTML = tabs.map(([k,i])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b>${i}</b>${t(k)}${k==='cart'&&n?` (${n})`:''}</button>`).join('');
   $('#title').textContent=t('brand'); $('#lang').textContent = lang==='am'?'English':'አማርኛ'; document.documentElement.lang=lang;
 }
 
+let chat=null, rev=null, poll=0;
+const bubbles = c => c.messages.map(m=>`<div class="msg ${m.sender===c.side?'mine':''}">${esc(m.text)}</div>`).join('') || `<p class="mute">${t('chathint')}</p>`;
+const chatUrl = () => `/api/chat?product=${chat.product}&buyer=${encodeURIComponent(chat.buyer||'')}`;
+const starText = n => '★'.repeat(n)+'☆'.repeat(5-n);
 const views = {
+  async chats(){
+    const list = await api('/api/chats');
+    return `<div class="stack">${list.map(c=>`<button class="ghost card" style="width:100%;text-align:left" data-chat="${c.product_id}" data-buyer="${esc(c.buyer)}">
+      <div class="row"><b>${esc(c.product)} · ${esc(c.buyer===me.id?c.shop:c.buyer_name)}</b>${c.unread?`<span class="pill">${c.unread}</span>`:''}</div>
+      <div class="mute">${esc(c.last)}</div></button>`).join('')||empty()}</div>`;
+  },
+  async chat(){
+    const c = await api(chatUrl()), mine=chat;
+    poll = setInterval(async()=>{ try{ const n=await api(chatUrl()), box=$('#msgs');
+      if(chat===mine && box){ const h=bubbles(n); if(box.dataset.n!==String(n.messages.at(-1)?.id)){ box.innerHTML=h; box.dataset.n=n.messages.at(-1)?.id; scrollTo(0,1e6) } } }catch{} },4000);
+    setTimeout(()=>scrollTo(0,1e6));
+    return `<button class="ghost" data-tab="chats">${t('back')}</button><h2>${esc(c.product)} · ${money(c.price)}</h2><p class="mute">${esc(c.shop)}</p>
+      <div id="msgs" data-n="${c.messages.at(-1)?.id}">${bubbles(c)}</div>
+      <form id="chatform" class="row" style="flex-wrap:nowrap"><input name="text" placeholder="${t('write')}" maxlength="500" autocomplete="off" required><button>${t('sendmsg')}</button></form>`;
+  },
+  async reviews(){
+    const list = await api('/api/reviews?product='+rev);
+    return `<button class="ghost" data-tab="shop">${t('back')}</button><h2>${t('revs')}</h2><div class="stack">${list.map(r=>`<div class="card">
+      <div class="row"><b>${esc(r.name)}</b><span class="stars">${starText(r.stars)}</span></div><p>${esc(r.text)}</p>
+      ${JSON.parse(r.media).map(n=>n.endsWith('.jpg')?`<img class="receipt" src="/media/${esc(n)}" alt="">`:`<video controls playsinline preload="metadata" src="/media/${esc(n)}"></video>`).join('')}
+      ${me.admin?`<p><button class="danger" data-rmrev="${r.id}">${t('remove')}</button></p>`:''}</div>`).join('')||empty()}</div>`;
+  },
   async shop(){
     products = await api('/api/products');
     return `<input id="q" placeholder="${t('search')}" value="${esc(query)}"><div class="grid" id="grid">${grid()}</div>`;
@@ -123,10 +154,11 @@ const views = {
     if(u.status==='pending'||u.status==='blocked') return `<p class="card">${t('u'+u.status)}</p>`;
     return `<h2>${t('regh')}</h2>${u.status==='rejected'?`<p class="card">${t('urejected')}</p>`:''}<form class="card" id="regform">
       <p>${t('iam')}</p><div class="row" style="justify-content:flex-start;gap:24px">${['buyer','seller'].map(r=>`<label class="check"><input type="radio" name="role" value="${r}" required>${t(r)}</label>`).join('')}</div>
-      ${field('name','name','','required maxlength="60"')}${field('phone','phone','','required type="tel"')}${field('fin','fin','','required inputmode="numeric" maxlength="19"')}
-      <div class="pay">${t('card')}<h2>${esc(u.code)}</h2></div>${camBox('card','environment','snapid')}<p id="numcheck" class="mute"></p>
-      <p>${t('selfie')}</p>${camBox('selfie','user','snapid')}
-      <label class="check"><input type="checkbox" name="consent" required>${t('consent')}</label><button>${t('send')}</button></form>`;
+      ${field('name','name','','required maxlength="60"')}${field('phone','phone','','required type="tel"')}
+      <fieldset id="sellerbox" hidden disabled>${field('fin','fin','','required inputmode="numeric" maxlength="19"')}
+      <p>${t('cardf')}</p>${camBox('card','environment','snapid')}<p>${t('cardb')}</p>${camBox('back','environment','snapid')}<p id="numcheck" class="mute"></p>
+      <label class="check"><input type="checkbox" name="consent" required>${t('consent')}</label></fieldset>
+      <button>${t('send')}</button></form>`;
   },
   async cart(){
     if(!can('buyer')) return `<p class="card">${t('verify_first')}</p>`;
@@ -148,7 +180,12 @@ const views = {
   async orders(){
     const list = await api('/api/orders');
     return `<div class="stack">${list.map(o=>`<div class="card"><div class="row"><b>#${o.id} · ${esc(o.shop)}</b><span class="pill">${t(o.status)}</span></div>
-      <p>${itemsText(o)}</p><div class="row"><span class="price">${money(o.total)}</span><span class="mute">${esc(o.shop_phone)}</span></div></div>`).join('')||empty()}</div>`;
+      <p>${itemsText(o)}</p><div class="row"><span class="price">${money(o.total)}</span><span class="mute">${esc(o.shop_phone)}</span></div>
+      ${['confirmed','delivered'].includes(o.status)?JSON.parse(o.items).map(i=>o.reviewed.includes(i.id)?`<p class="mute">${esc(i.name)}: ${t('reviewed')}</p>`
+        :`<details><summary>${t('rate')}: ${esc(i.name)}</summary><form data-review="${o.id}" data-product="${i.id}">
+          <label>${t('stars')}<select name="stars">${[5,4,3,2,1].map(n=>`<option value="${n}">${starText(n)}</option>`).join('')}</select></label>
+          <label>${t('comment')}<textarea name="text" rows="2" maxlength="500"></textarea></label>
+          <label>${t('media')}<input type="file" name="files" accept="image/*,video/*" multiple></label><button>${t('publish')}</button></form></details>`).join(''):''}</div>`).join('')||empty()}</div>`;
   },
   async sell(){
     me = await api('/api/me'); const s=me.shop;
@@ -187,9 +224,8 @@ const views = {
     return `${me.at_risk?`<p class="pay">${t('at_risk')}</p>`:''}<h2>${t('users')}</h2><div class="stack">${users.map(x=>`<div class="card">
       <div class="row"><b>${esc(x.name)} · ${t(x.role)}</b><span class="pill">${t(x.status==='pending'?'wait':x.status)}</span></div>
       <p class="mute">${esc(x.phone)} · ID ${esc(x.tg)}<br>Fayda: ${esc(x.fin)||'—'}</p>
-      <p>${t(x.num_ok?'num_yes':'num_no')}</p>
-      <div class="pay">${t('compare')} <b>${esc(x.code)}</b></div>
-      <div class="row">${x.status==='rejected'?'':`<button class="ghost" data-view="${x.tg}">${t('viewid')}</button>`}
+      ${x.role==='seller'?`<p>${t(x.num_ok?'num_yes':'num_no')}</p><div class="pay">${t('compare')}</div>`:''}
+      <div class="row">${x.role!=='seller'||x.status==='rejected'?'':`<button class="ghost" data-view="${x.tg}">${t('viewid')}</button>`}
       ${x.status==='pending'?`<button data-user="${x.tg}" data-v="approved">${t('approve')}</button><button class="danger" data-user="${x.tg}" data-v="rejected">${t('decline')}</button>`:''}
       ${x.status==='approved'?`<button class="danger" data-user="${x.tg}" data-v="blocked">${t('block')}</button>`:''}
       ${x.status==='blocked'?`<button data-user="${x.tg}" data-v="approved">${t('approve')}</button>`:''}
@@ -209,11 +245,13 @@ function grid(){
   const q=query.toLowerCase();
   return products.filter(p=>(p.name+' '+p.shop).toLowerCase().includes(q)).map(p=>`<div class="card">${pic(p)}<b>${esc(p.name)}</b>
     <div class="mute">${esc(p.shop)}</div>${tags(p)}<div class="mute">${esc(p.descr)}</div><div class="price">${money(p.price)}</div>
+    ${p.reviews?`<button class="ghost stars" data-revs="${p.id}">★ ${p.rating} (${p.reviews})</button>`:''}
+    ${p.shop_id===me.shop?.id||(can('seller')&&!me.admin)?'':`<button class="ghost" data-chat="${p.id}">${t('ask')}</button>`}
     <button data-add="${p.id}" ${p.stock?'':'disabled'}>${p.stock?t('add'):t('out')}</button></div>`).join('') || empty();
 }
 let stream=null, shots={}, slot=null;
 // የካርዱን ቁጥር በስልኩ ላይ ማንበብ (OCR)
-let ocr=null, ocrTries=0, worker=null;
+let ocrs={}, worker=null;
 const script = src => new Promise((ok,no)=>{const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{s.remove();no()}; document.head.append(s)});
 async function readCard(img){
   try{
@@ -224,10 +262,11 @@ async function readCard(img){
 }
 const finMatches = (text,fin) => fin.length>=12 && !!text?.split('\n').some(l=>l.replace(/\D/g,'').includes(fin));
 const cleanFin = () => ($('#regform')?.elements.fin.value||'').replace(/[\s-]/g,'');
+const cardText = () => Promise.all(Object.values(ocrs)).then(l=>l.filter(x=>x!==null).join('\n'));
 async function showCheck(){
-  const out=$('#numcheck'), job=ocr; if(!out||!job) return;
-  out.textContent=t('reading'); const text=await job;
-  if(job===ocr) out.textContent = text===null ? '' : t(finMatches(text,cleanFin())?'num_match':'num_mismatch');
+  const out=$('#numcheck'); if(!out||!Object.keys(ocrs).length) return;
+  out.textContent=t('reading'); const text=await cardText();
+  if(out.isConnected) out.textContent=t(finMatches(text,cleanFin())?'num_match':'num_mismatch');
 }
 const camBox = (name,face,label,max=1) => `<div class="camslot" data-slot="${name}" data-face="${face}" data-max="${max}">
   <video playsinline muted autoplay hidden></video>${max>1?'<div class="thumbs"></div>':'<img class="receipt" hidden alt="">'}
@@ -237,11 +276,11 @@ const camButtons = on => { const q=s=>slot.querySelector(s); q('video').hidden=!
 function stopCam(){ stream?.getTracks().forEach(x=>x.stop()); stream=null; if(slot) camButtons(false); slot=null; }
 async function openCam(box){
   stopCam();
-  let s; try{ s = await navigator.mediaDevices.getUserMedia({video:{facingMode:box.dataset.face,width:{ideal:box.dataset.slot==='card'?1920:1280},height:{ideal:box.dataset.slot==='card'?1920:1280}},audio:false}); }
+  let s; try{ s = await navigator.mediaDevices.getUserMedia({video:{facingMode:box.dataset.face,width:{ideal:['card','back'].includes(box.dataset.slot)?1920:1280},height:{ideal:['card','back'].includes(box.dataset.slot)?1920:1280}},audio:false}); }
   catch{ throw new Error('no_camera'); }
   if(!box.isConnected) return s.getTracks().forEach(x=>x.stop());
   stopCam(); stream=s; slot=box; const v=box.querySelector('video'); v.srcObject=s; await v.play();
-  if(box.dataset.slot==='card'){ ocr=null; $('#numcheck').textContent=''; }
+  if(['card','back'].includes(box.dataset.slot)){ delete ocrs[box.dataset.slot]; $('#numcheck').textContent=''; }
   if(box.dataset.max==='1'){ delete shots[box.dataset.slot]; box.querySelector('img').hidden=true; } camButtons(true);
 }
 function thumbs(box){
@@ -250,18 +289,18 @@ function thumbs(box){
 function snap(){ // true ከሆነ ካሜራው ክፍት ይቆያል
   const v=slot?.querySelector('video'); if(!v?.videoWidth) return true;
   const max=Number(slot.dataset.max);
-  const k=Math.min(1,(slot.dataset.slot==='card'?1800:1280)/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement('canvas');
+  const k=Math.min(1,(['card','back'].includes(slot.dataset.slot)?1800:1280)/Math.max(v.videoWidth,v.videoHeight)), c=document.createElement('canvas');
   c.width=v.videoWidth*k; c.height=v.videoHeight*k; c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   if(max>1){
     const list=shots[slot.dataset.slot]??=[]; if(list.length<max) list.push(c.toDataURL('image/jpeg',.8)); thumbs(slot); return list.length<max;
   }
   const img=slot.querySelector('img'); img.src=shots[slot.dataset.slot]=c.toDataURL('image/jpeg',.82); img.hidden=false;
   slot.querySelector('[data-cam=open]').textContent=t('retake');
-  if(slot.dataset.slot==='card'){ ocrTries++; ocr=readCard(shots.card); showCheck(); }
+  const k2=slot.dataset.slot; if(k2==='card'||k2==='back'){ ocrs[k2]=readCard(shots[k2]); showCheck(); }
 }
 let version=0;
 async function render(){
-  const v=++version; stopCam(); shots={}; ocr=null; ocrTries=0; nav();
+  const v=++version; stopCam(); shots={}; ocrs={}; clearInterval(poll); nav();
   try{ const html = await views[tab](); if(v===version){ $('#app').innerHTML=html; nav(); } }
   catch(e){ if(v===version) $('#app').innerHTML=`<p class="card">${t(e.message)}</p>`; }
 }
@@ -270,12 +309,16 @@ const saveCart = ()=>store.set('cart',cart);
 $('#lang').onclick=()=>{lang=lang==='am'?'en':'am';store.set('lang',lang);render()};
 document.addEventListener('input',e=>{ if(e.target.name==='fin') showCheck(); if(e.target.id==='q'){query=e.target.value;$('#grid').innerHTML=grid()} });
 document.addEventListener('change',e=>{
+  if(e.target.name==='role'){ const box=$('#sellerbox'); box.hidden=box.disabled=e.target.value!=='seller'; if(box.disabled) stopCam(); }
   const k=e.target.dataset.method; if(!k) return;
   const box=$('#m-'+k); box.hidden=box.disabled=!e.target.checked;
 });
 document.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(d.tab){tab=d.tab;render();scrollTo(0,0)}
+  else if(d.chat){ if(!d.buyer && !can('buyer')){ say(t('verify_first')); tab='account' } else { chat={product:d.chat,buyer:d.buyer}; tab='chat' } render() }
+  else if(d.revs){ rev=d.revs; tab='reviews'; render(); scrollTo(0,0) }
+  else if(d.rmrev) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/admin/reviews/'+d.rmrev,null,'DELETE'); await render() });
   else if(d.add){const p=products.find(p=>p.id==d.add); cart[p.id]=Math.min(p.stock,(cart[p.id]||0)+1); saveCart(); nav(); tg?.HapticFeedback?.impactOccurred('light')}
   else if(d.qty){cart[d.qty]=(cart[d.qty]||0)+Number(d.d); if(cart[d.qty]<=0) delete cart[d.qty]; saveCart(); render()}
   else if(d.status) act(async()=>{ if(!await ask(t('sure')))return; await api('/api/my/orders/'+d.id,{status:d.status}); await render() });
@@ -284,8 +327,8 @@ document.addEventListener('click',e=>{
   else if(d.cam) act(async()=>{
     if(d.cam==='open') await openCam(b.closest('.camslot')); else if(d.cam!=='snap' || !snap()) stopCam();
   });
-  else if(d.view) act(async()=>{ for(const k of ['card','selfie']){
-      const r=await fetch(`/api/admin/users/${d.view}/${k}`,{headers:headers()}); if(!r.ok) throw new Error('error');
+  else if(d.view) act(async()=>{ for(const k of ['card','back','selfie']){
+      const r=await fetch(`/api/admin/users/${d.view}/${k}`,{headers:headers()}); if(r.status===404) continue; if(!r.ok) throw new Error('error');
       const img=new Image(); img.className='receipt'; img.src=URL.createObjectURL(await r.blob()); b.closest('.card').append(img); } b.disabled=true });
   else if(d.user) act(async()=>{ if(d.v!=='approved' && !await ask(t('sure')))return; await api('/api/admin/users/'+d.user,{status:d.v}); await render() });
   else if(d.item) act(async()=>{ const p=window.items.find(p=>p.id==d.item);
@@ -302,14 +345,31 @@ document.addEventListener('submit',e=>{
     const d=form(f), btn=f.querySelector('button:not([type=button])'); btn.disabled=true;
     try{
       if(f.getAttribute('id')==='regform'){
-        if(!shots.card||!shots.selfie) throw new Error('need_photo');
-        $('#numcheck').textContent=t('reading');
-        const text=await ocr, num_ok=finMatches(text,cleanFin()); await showCheck();
-        // ካልተመሳሰለ እንደገና እንዲያነሱ፤ ከ3 ሙከራ በኋላ ለአስተዳዳሪው በማስጠንቀቂያ ይላካል
-        if(!num_ok && text!==null && ocrTries<3) throw new Error('num_mismatch');
-        await api('/api/register',{...d,card:shots.card,selfie:shots.selfie,num_ok}); await render() }
+        if(d.role==='seller'){
+          if(!shots.card||!shots.back) throw new Error('need_photo');
+          // ማንበቢያው ከዘገየ አንጠብቅም፤ አስተዳዳሪው ያመሳክራል
+          const text=await Promise.race([cardText(),new Promise(r=>setTimeout(r,15000,''))]);
+          Object.assign(d,{card:shots.card,back:shots.back,num_ok:finMatches(text,cleanFin())});
+        }
+        await api('/api/register',d); me=await api('/api/me'); tab=me.user.status==='approved'?'shop':'account'; await render() }
       else if(f.getAttribute('id')==='shopform'){ await api('/api/shop',d); await render() }
       else if(f.getAttribute('id')==='pform'){ if(shots.photo?.length) d.photos=shots.photo; else if(!d.id) throw new Error('need_photo'); await api('/api/my/products',d); await render() }
+      else if(f.getAttribute('id')==='chatform'){
+        await api('/api/chat',{product_id:Number(chat.product),buyer:chat.buyer,text:d.text}); f.reset();
+        const n=await api(chatUrl()); $('#msgs').innerHTML=bubbles(n); $('#msgs').dataset.n=n.messages.at(-1)?.id; scrollTo(0,1e6) }
+      else if(f.dataset.review){
+        const files=[...f.elements.files.files], videos=files.filter(x=>x.type.startsWith('video/'));
+        if(videos.length>1||files.length-videos.length>3) throw new Error('toomany');
+        if(videos.some(x=>x.size>25e6)) throw new Error('too_large');
+        btn.textContent=t('uploading');
+        const media=[];
+        try{ for(const file of files){
+          const body = file.type.startsWith('video/') ? file : await (await fetch(await shrink(file))).blob();
+          const r=await fetch('/api/media',{method:'POST',headers:{...headers(),'content-type':'application/octet-stream'},body});
+          const j=await r.json(); if(!r.ok) throw new Error(j.error); media.push(j.name); }
+          await api('/api/reviews',{order_id:Number(f.dataset.review),product_id:Number(f.dataset.product),stars:d.stars,text:d.text,media});
+        } finally { btn.textContent=t('publish') }
+        say(t('thanks')); await render() }
       else if(f.dataset.order){
         const shop=Number(f.dataset.order), lines=cartLines().filter(l=>l.p.shop_id===shop);
         d.receipt=await shrink(f.elements.receipt.files[0]);
